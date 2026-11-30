@@ -203,7 +203,8 @@ function initProjectDetailModal() {
     }
 
     // Outcome Section
-    if (data.outcome) {
+    const achievementsHTML = renderDetailAchievements(project);
+    if (data.outcome || achievementsHTML) {
       sectionsHTML += `
         <div class="detail-section detail-outcome-section">
           <div class="detail-section-header">
@@ -211,7 +212,8 @@ function initProjectDetailModal() {
             <h3 class="detail-section-title">프로젝트 성과</h3>
           </div>
           <div class="detail-section-content">
-            <p class="detail-outcome-text">${data.outcome}</p>
+            ${data.outcome ? `<p class="detail-outcome-text">${data.outcome}</p>` : ""}
+            ${achievementsHTML}
           </div>
         </div>
       `;
@@ -246,12 +248,70 @@ function initProjectDetailModal() {
 
   // ESC 키
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && detailModal.classList.contains("show")) {
-      window.closeProjectDetailModal();
-    }
-  });
+    if (e.key !== "Escape" || !detailModal.classList.contains("show")) return;
+    // 위에 상장 확대 모달이 떠 있으면 그 모달만 닫히도록 함
+    if (document.querySelector(".image-modal.show")) return;
+    window.closeProjectDetailModal();
+  }, true);
+
+  // 상장 썸네일 클릭 시 확대
+  sectionsEl.onclick = (e) => {
+    const thumb = e.target.closest(".detail-award");
+    if (thumb) window.openImageModal([thumb.dataset.src]);
+  };
 
   console.log("✅ Project detail modal initialized");
+}
+
+/** 상세 모달의 수상·논문·특허 목록 HTML 생성 (자료는 projectAssets 사용) */
+function renderDetailAchievements(project) {
+  const assets = projectAssets[project.id] || {};
+  const renderers = {
+    award: (items) => `
+      <div class="detail-award-grid">
+        ${items.map(a => `
+          <button type="button" class="detail-award" data-src="${a.src}" aria-label="${a.title} ${a.prize} 상장 확대">
+            <img src="${a.src}" alt="" loading="lazy">
+            <span class="detail-award-title">${a.title}</span>
+            <span class="detail-award-prize">${a.prize}</span>
+          </button>
+        `).join("")}
+      </div>`,
+    paper: (items) => `
+      <div class="detail-doc-list">
+        ${items.map(p => `
+          <a class="detail-doc" href="${p.file}" target="_blank" rel="noopener noreferrer">
+            <img class="detail-doc-thumb" src="${p.thumb}" alt="" loading="lazy">
+            <span class="detail-doc-body">
+              <span class="detail-doc-title">${p.title}</span>
+              <span class="detail-doc-meta">${[p.isFirstAuthor && "1저자", p.award, p.venue].filter(Boolean).join(" · ")}</span>
+              <span class="detail-doc-link"><i class="fas fa-file-pdf"></i>논문 보기</span>
+            </span>
+          </a>
+        `).join("")}
+      </div>`,
+    patent: (items) => `
+      <div class="detail-doc-list">
+        ${items.map(p => `
+          <div class="detail-doc">
+            <span class="detail-doc-thumb detail-doc-icon"><i class="fas fa-lightbulb"></i></span>
+            <span class="detail-doc-body">
+              <span class="detail-doc-title">${p.title}</span>
+              <span class="detail-doc-meta">${p.status} · 출원번호 ${p.applicationNumber}</span>
+            </span>
+          </div>
+        `).join("")}
+      </div>`,
+  };
+
+  return getAchievementItems(project)
+    .filter(item => assets[item.key])
+    .map(item => `
+      <div class="detail-achievement">
+        <h4 class="detail-achievement-title achievement-${item.key}"><i class="${item.icon}"></i>${item.label} ${item.count}${item.unit}</h4>
+        ${renderers[item.key](assets[item.key])}
+      </div>
+    `).join("");
 }
 
 // Tech icon mapping helper

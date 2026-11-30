@@ -538,6 +538,119 @@ const projectsData = [
   },
 ];
 
+/* 프로젝트별 수상·논문·특허·수료증 자료 (버튼 모달과 상세 모달이 함께 사용) */
+const projectAssets = {
+  // IEUM
+  1: {
+    award: [
+      { src: "images/project/award/ieum_award_1.png", title: "2025 ICT 추계학술대회", prize: "우수논문상" },
+      { src: "images/project/award/ieum_award_2.png", title: "2025 KSII 추계학술대회", prize: "우수논문상" },
+      { src: "images/project/award/ieum_award_3.png", title: "2025 디지털 바이오헬스 종합설계 경진대회", prize: "심사위원상" },
+      { src: "images/project/award/ieum_award_4.png", title: "2025 자기주도학습동아리", prize: "우수동아리상 - 총장상" },
+    ],
+    certificate: [
+      "images/project/listen/ieum_listen_1.png",
+      "images/project/listen/ieum_listen_2.png",
+      "images/project/listen/ieum_listen_3.png",
+      "images/project/listen/ieum_listen_4.png",
+    ],
+    paper: [
+      {
+        title: "디지털 시대의 사용자 경험(UX) 개선을 위한 스큐어모피즘 기반 QSCC-II 웹 애플리케이션 연구",
+        file: "pdfs/ieum_paper_1.pdf",
+        thumb: "images/project/paper/ieum_paper_1.jpg",
+        isFirstAuthor: false,
+        award: "우수논문상",
+      },
+      {
+        title: "스트레스 기반 생체 전류 리듬 균형화 메커니즘",
+        file: "pdfs/ieum_paper_2.pdf",
+        thumb: "images/project/paper/ieum_paper_2.jpg",
+        isFirstAuthor: true,
+        award: "우수논문상",
+      },
+    ],
+  },
+  // Guider
+  13: {
+    award: [
+      { src: "images/project/award/guider_award_1.png", title: "2026 DevOps 전문가 양성과정 프로젝트", prize: "최우수상" },
+      { src: "images/project/award/guider_award_2.png", title: "2026 세종시 데이터·AI 활용 경진대회", prize: "최우수상" },
+      { src: "images/project/award/guider_award_3.png", title: "홍익대학교 총장상", prize: "표창장" },
+      { src: "images/project/award/guider_award_4.png", title: "2026 세종 AX 해커톤", prize: "최우수상" },
+      { src: "images/project/award/guider_award_5.png", title: "23회 교내창업경진대회", prize: "대상" },
+      { src: "images/project/award/guider_award_6.png", title: "23회 소프트웨어융합학과 학술제(졸업작품)", prize: "대상" },
+      { src: "images/project/award/guider_award_7.png", title: "2026 IAAI 국내 학술대회", prize: "우수논문상" },
+    ],
+    certificate: [
+      "images/project/listen/guider_listen_1.png",
+    ],
+    paper: [
+      {
+        title: "An LLM-based Web Navigator (Guider) for Effective Information Search on Complex Websites",
+        file: "pdfs/guider_paper_1.pdf",
+        thumb: "images/project/paper/guider_paper_1.jpg",
+        isFirstAuthor: true,
+        isEnglish: true,
+        venue: "KSII - 한국인터넷정보학회 - 국제 논문지",
+      },
+      {
+        title: "DOM 정보를 활용한 LLM 기반 테스트 케이스 품질 향상 프레임워크: DOM Filter",
+        file: "pdfs/guider_paper_2.pdf",
+        thumb: "images/project/paper/guider_paper_2.jpg",
+        award: "우수논문상",
+      },
+    ],
+    patent: [
+      {
+        title: "인공지능 언어모델 기반 시각적 웹 내비게이션 안내 방법, 시스템 및 이를 실행시키기 위한 컴퓨터 프로그램이 저장된 컴퓨터 판독 가능한 기록매체",
+        applicationNumber: "10-2026-0214627",
+        status: "출원",
+      },
+    ],
+  },
+  // RE:FACTORY
+  14: {
+    award: [
+      { src: "images/project/award/refactory_award_1.png", title: "2026 스마트해운물류×ICT 멘토링 프로젝트 멘토링데이", prize: "우수상" },
+      { src: "images/project/award/refactory_award_2.png", title: "2026 메타버스 융합 SW 아카데미 프로젝트 발표회", prize: "최우수상" },
+      { src: "images/project/award/refactory_award_3.png", title: "2026 자기주도학습동아리", prize: "우수동아리상 - 총장상" },
+    ],
+    certificate: [
+      "images/project/listen/refactory_listen_1.png",
+      "images/project/listen/refactory_listen_2.png",
+      "images/project/listen/refactory_listen_3.png",
+    ],
+    paper: [
+      {
+        title: "대형 언어 모델들(LLM)과 인간 코드의 품질 비교 분석",
+        file: "pdfs/refactory_paper_1.pdf",
+        thumb: "images/project/paper/refactory_paper_1.jpg",
+        isFirstAuthor: true,
+        venue: "ASK-한국정보처리학회",
+      },
+    ],
+  },
+  // N.O.D.E
+  2: {
+    award: [
+      { src: "images/project/award/node_award_1.png", title: "2025 자기주도학습동아리", prize: "우수동아리상 - 총장상" },
+    ],
+    certificate: [
+      "images/project/listen/node_listen_1.png",
+    ],
+  },
+  // 무색무광
+  3: {
+    award: [
+      { src: "images/project/award/opencv_award_1.png", title: "2025 OpenCV Zoo 기반의 머신러닝·딥러닝 영상분석 실무 프로젝트", prize: "최우수상 (2등)" },
+    ],
+    certificate: [
+      "images/project/listen/opencv_listen_1.png",
+    ],
+  },
+};
+
 const track = document.querySelector(".projects-track");
 const indicator = document.querySelector(".projects-indicator");
 const prevBtn = document.querySelector(".projects-nav.prev");
@@ -976,146 +1089,18 @@ function setupButtonHandlers() {
       e.preventDefault();
       e.stopPropagation();
 
-      // IEUM 프로젝트(id: 1)
-      if (projectId === 1) {
-        if (action === "award") {
-          console.log("📸 Opening award images...");
-          window.openImageModal([
-            "images/project/award/ieum_award_1.png",
-            "images/project/award/ieum_award_2.png",
-            "images/project/award/ieum_award_3.png",
-            "images/project/award/ieum_award_4.png",
-          ]);
-        } else if (action === "certificate") {
-          console.log("🎓 Opening certificate images...");
-          window.openImageModal([
-            "images/project/listen/ieum_listen_1.png",
-            "images/project/listen/ieum_listen_2.png",
-            "images/project/listen/ieum_listen_3.png",
-            "images/project/listen/ieum_listen_4.png",
-          ]);
-        } else if (action === "paper") {
-          console.log("📄 Opening paper PDFs...");
-          window.openPDFModal([
-            {
-              title: "디지털 시대의 사용자 경험(UX) 개선을 위한 스큐어모피즘 기반 QSCC-II 웹 애플리케이션 연구",
-              file: "pdfs/ieum_paper_1.pdf",
-              isFirstAuthor: false,
-              award: "우수논문상"
-            },
-            {
-              title: "스트레스 기반 생체 전류 리듬 균형화 메커니즘",
-              file: "pdfs/ieum_paper_2.pdf",
-              isFirstAuthor: true,
-              award: "우수논문상"
-            }
-          ]);
-        }
-      }
+      const assets = projectAssets[projectId] || {};
+      const items = assets[action];
+      if (!items) return;
 
-      // Guider 프로젝트(id: 13)
-      if (projectId === 13) {
-        if (action === "award") {
-          console.log("📸 Opening award images...");
-          window.openImageModal([
-            "images/project/award/guider_award_1.png",
-            "images/project/award/guider_award_2.png",
-            "images/project/award/guider_award_3.png",
-            "images/project/award/guider_award_4.png",
-            "images/project/award/guider_award_5.png",
-            "images/project/award/guider_award_6.png",
-            "images/project/award/guider_award_7.png",
-          ]);
-        } else if (action === "certificate") {
-          console.log("🎓 Opening certificate images...");
-          window.openImageModal([
-            "images/project/listen/guider_listen_1.png",
-          ]);
-        } else if (action === "paper") {
-          console.log("📄 Opening paper PDFs...");
-          window.openPDFModal([
-            {
-              title: "An LLM-based Web Navigator (Guider) for Effective Information Search on Complex Websites",
-              file: "pdfs/guider_paper_1.pdf",
-              isFirstAuthor: true,
-              isEnglish: true,
-              venue: "KSII - 한국인터넷정보학회 - 국제 논문지",
-            },
-            {
-              title: "DOM 정보를 활용한 LLM 기반 테스트 케이스 품질 향상 프레임워크: DOM Filter",
-              file: "pdfs/guider_paper_2.pdf",
-              award: "우수논문상",
-            },
-          ]);
-        } else if (action === "patent") {
-          console.log("💡 Opening patent info...");
-          window.openPatentModal([
-            {
-              title: "인공지능 언어모델 기반 시각적 웹 내비게이션 안내 방법, 시스템 및 이를 실행시키기 위한 컴퓨터 프로그램이 저장된 컴퓨터 판독 가능한 기록매체",
-              applicationNumber: "10-2026-0214627",
-              status: "출원",
-            },
-          ]);
-        }
-      }
-
-      // RE:FACTORY 프로젝트(id: 14)
-      if (projectId === 14) {
-        if (action === "award") {
-          console.log("📸 Opening award images...");
-          window.openImageModal([
-            "images/project/award/refactory_award_1.png",
-            "images/project/award/refactory_award_2.png",
-            "images/project/award/refactory_award_3.png",
-          ]);
-        } else if (action === "certificate") {
-          console.log("🎓 Opening certificate images...");
-          window.openImageModal([
-            "images/project/listen/refactory_listen_1.png",
-            "images/project/listen/refactory_listen_2.png",
-            "images/project/listen/refactory_listen_3.png",
-          ]);
-        } else if (action === "paper") {
-          console.log("📄 Opening paper PDFs...");
-          window.openPDFModal([
-            {
-              title: "대형 언어 모델들(LLM)과 인간 코드의 품질 비교 분석",
-              file: "pdfs/refactory_paper_1.pdf",
-              isFirstAuthor: true,
-              venue: "ASK-한국정보처리학회",
-            },
-          ]);
-        }
-      }
-
-      // N.O.D.E 프로젝트(id: 2)
-      if (projectId === 2) {
-        if (action === "award") {
-          console.log("📸 Opening award images...");
-          window.openImageModal([
-            "images/project/award/node_award_1.png",
-          ]);
-        } else if (action === "certificate") {
-          console.log("🎓 Opening certificate images...");
-          window.openImageModal([
-            "images/project/listen/node_listen_1.png",
-          ]);
-        }
-      }
-
-      // 무색무광 프로젝트(id: 3)
-      if (projectId === 3) {
-        if (action === "award") {
-          console.log("📸 Opening award images...");
-          window.openImageModal([
-            "images/project/award/opencv_award_1.png",
-          ]);
-        } else if (action === "certificate") {
-          console.log("🎓 Opening certificate images...");
-          window.openImageModal([
-            "images/project/listen/opencv_listen_1.png",
-          ]);
-        }
+      if (action === "award") {
+        window.openImageModal(items.map((item) => item.src));
+      } else if (action === "certificate") {
+        window.openImageModal(items);
+      } else if (action === "paper") {
+        window.openPDFModal(items);
+      } else if (action === "patent") {
+        window.openPatentModal(items);
       }
 
       return;

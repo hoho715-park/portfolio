@@ -468,6 +468,135 @@
   margin: 0;
 }
 
+/* 성과 자료 (수상 · 논문 · 특허) */
+.detail-achievement {
+  margin-top: 24px;
+}
+
+.detail-achievement-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.detail-award-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.detail-award,
+.detail-doc {
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  color: var(--white);
+  font-family: inherit;
+  text-decoration: none;
+  transition: border-color 0.3s ease;
+}
+
+.detail-award {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  text-align: center;
+  cursor: zoom-in;
+}
+
+.detail-award:hover,
+a.detail-doc:hover {
+  border-color: var(--primary-light);
+}
+
+.detail-award img {
+  width: 100%;
+  aspect-ratio: 438 / 655;
+  object-fit: contain;
+  background: var(--white);
+  border-radius: 8px;
+}
+
+.detail-award-title {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--gray-light);
+  word-break: keep-all;
+}
+
+.detail-award-prize {
+  margin-top: auto;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.detail-doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-doc {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+}
+
+.detail-doc-thumb {
+  flex-shrink: 0;
+  width: 92px;
+  aspect-ratio: 424 / 600;
+  object-fit: cover;
+  background: var(--white);
+  border-radius: 8px;
+}
+
+.detail-doc-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(74, 222, 128, 0.12);
+  color: #4ade80;
+  font-size: 2rem;
+}
+
+.detail-doc-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-doc-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.detail-doc-meta {
+  font-size: 0.8rem;
+  color: var(--gray-light);
+}
+
+.detail-doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary-light);
+}
+
 /* Modal Close Button (Legacy) */
 .modal-close {
   position: absolute;
@@ -579,6 +708,20 @@
 }
 
 @media (max-width: 480px) {
+  .detail-award-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .detail-doc {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .detail-doc-thumb {
+    width: 72px;
+  }
+
   .detail-modal-close {
     width: 36px;
     height: 36px;
