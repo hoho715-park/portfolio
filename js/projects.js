@@ -11,6 +11,7 @@ const projectsData = [
       "생체전류 데이터로 체질을 분석하고, 일상까지 연결하는 맞춤형 헬스케어 플랫폼",
     tech: ["Spring Boot", "React", "MySQL", "Python", "AWS"],
     image: "images/project/main/ieum.png",
+    logo: "images/project/logo/ieum.png",
     hasPaper: true,
     hasAward: true,
     hasCertificate: true,
@@ -110,6 +111,7 @@ const projectsData = [
       "DOM 구조를 분석해 사용자의 자연어 질문을 실제 클릭 위치로 안내하는 Zero-Config AI 크롬 확장 프로그램",
     tech: ["React", "Vite", "JavaScript", "Node.js", "Express", "Claude API", "Chrome Extension (Manifest V3)"],
     image: "images/project/main/guider.png",
+    logo: "images/project/logo/guider.png",
     hasPaper: true,
     hasAward: true,
     hasCertificate: true,
@@ -183,6 +185,7 @@ const projectsData = [
       "소스코드의 AST를 추출해 인터랙티브 그래프로 시각화하고 LLM 기반 의미 분석으로 코드 품질 평가와 리팩토링 인사이트를 제공하는 코드 분석 플랫폼",
     tech: ["React", "TS", "NestJS", "MySQL", "Docker", "AWS"],
     image: "images/project/main/refactory.png",
+    logo: "images/project/logo/refactory.png",
     hasPaper: true,
     hasAward: true,
     hasCertificate: true,
@@ -473,20 +476,26 @@ let mobileContainer = null;
 let mobileIndicator = null;
 const MOBILE_BREAKPOINT = 768;
 
-/** 프로젝트 성과(수상/논문/특허) 개수 배지 HTML 생성 — 개수가 0이거나 없으면 생략 */
-function renderAchievementBadges(project) {
+/** 프로젝트 성과(수상/논문/특허) 목록 반환 — 개수가 0이거나 없으면 생략 */
+function getAchievementItems(project) {
   const a = project.achievements;
-  if (!a) return "";
+  if (!a) return [];
 
-  const items = [
+  return [
     { key: "award", icon: "fas fa-trophy", label: "수상", unit: "회" },
     { key: "paper", icon: "fas fa-file-alt", label: "논문", unit: "편" },
     { key: "patent", icon: "fas fa-lightbulb", label: "특허", unit: "건" },
   ]
-    .filter((item) => a[item.key] > 0)
+    .map((item) => ({ ...item, count: a[item.key] }))
+    .filter((item) => item.count > 0);
+}
+
+/** 프로젝트 성과 개수 배지 HTML 생성 */
+function renderAchievementBadges(project) {
+  const items = getAchievementItems(project)
     .map(
       (item) =>
-        `<span class="achievement-badge achievement-${item.key}"><i class="${item.icon}"></i>${item.label} ${a[item.key]}${item.unit}</span>`,
+        `<span class="achievement-badge achievement-${item.key}"><i class="${item.icon}"></i>${item.label} ${item.count}${item.unit}</span>`,
     )
     .join("");
 
@@ -871,7 +880,7 @@ function waitForImageModal(callback, maxAttempts = 50) {
 /* 버튼 클릭 이벤트 핸들러 */
 function setupButtonHandlers() {
   document.addEventListener("click", (e) => {
-    const button = e.target.closest(".btn-action");
+    const button = e.target.closest(".btn-action, .hero-project-result");
 
     // 버튼 클릭인 경우
     if (button) {
