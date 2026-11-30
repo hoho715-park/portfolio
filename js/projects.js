@@ -181,6 +181,7 @@ const projectsData = [
   {
     id: 14,
     title: "RE:FACTORY",
+    subtitle: "코드의 구조와 품질을 한눈에 보는 코드 가시화·품질 측정 플랫폼",
     description:
       "소스코드의 AST를 추출해 인터랙티브 그래프로 시각화하고 LLM 기반 의미 분석으로 코드 품질 평가와 리팩토링 인사이트를 제공하는 코드 분석 플랫폼",
     tech: ["React", "TS", "NestJS", "MySQL", "Docker", "AWS"],
@@ -192,6 +193,80 @@ const projectsData = [
     hasPatent: false,
     achievements: { award: 3, paper: 1 },
     status: null,
+    hasDetailModal: true,
+    detailData: {
+      highlight: "AI가 생성한 코드가 빠르게 늘면서, 작성보다 검토와 이해의 부담이 커지고 있다. RE:FACTORY는 소스코드를 디렉터리·파일·클래스·함수 4계층 그래프로 그리고 품질 지표와 코드 스멜을 함께 보여 주어, 코드의 구조와 품질을 한 흐름에서 탐색할 수 있게 하는 코드 가시화·품질 측정 플랫폼이다.",
+      techCategories: [
+        {
+          category: "Frontend",
+          icon: "fab fa-react",
+          items: ["React 19", "TypeScript", "Vite", "React Flow", "Dagre", "Recharts", "Monaco Editor"]
+        },
+        {
+          category: "Backend / Database",
+          icon: "fas fa-server",
+          items: ["NestJS 11", "TypeORM", "MySQL 8", "JWT", "GitHub·Google OAuth"]
+        },
+        {
+          category: "Code Analysis",
+          icon: "fas fa-code-branch",
+          items: ["Tree-sitter", "PyExamine", "Radon", "Semgrep", "OSV-Scanner"]
+        },
+        {
+          category: "AI",
+          icon: "fas fa-brain",
+          items: ["NVIDIA NIM", "LiteLLM", "mini-swe-agent", "MCP"]
+        },
+        {
+          category: "Infrastructure / Test",
+          icon: "fab fa-docker",
+          items: ["Docker", "Jenkins", "KVM", "Cloudflare Tunnel", "nginx", "Playwright", "Jest"]
+        }
+      ],
+      overview: [
+        "RE:FACTORY(내부 프로젝트명 CodeVi)는 2026년 1월에 시작해 실제 서비스로 운영 중인 팀 프로젝트입니다. \"AI가 생성한 코드는 가시화가 필요하다\"는 문제의식에서 출발해, 코드 구조와 품질 정보를 함께 탐색하는 환경을 만드는 데 집중했습니다.",
+        "코드를 붙여 넣는 빠른 측정과 ZIP 업로드 측정은 로그인 없이 사용할 수 있고, GitHub 저장소를 연결하는 프로젝트 측정은 결과를 커밋 단위로 저장합니다. 품질 지표와 코드 스멜 분석은 현재 Python 프로젝트를 지원합니다.",
+        "프로젝트 워크스페이스에서는 품질 지표와 스멜, 보안 탐지, 요구사항 진척, ERD·UML 설계도, AI 테스트 생성과 코딩 보조를 프로젝트 단위로 확인할 수 있습니다."
+      ],
+      details: [
+        {
+          title: "4계층 구조 시각화",
+          icon: "fas fa-sitemap",
+          content: "Tree-sitter로 추출한 구문 트리를 디렉터리·파일·클래스·함수 4계층으로 정리해 인터랙티브 그래프로 보여 줍니다. 많은 노드가 한 줄로 늘어지지 않도록 감싸기 트리 레이아웃을 적용했고, 처음에는 80개 이하의 노드만 펼친 뒤 필요한 부분을 열어 보거나 검색으로 바로 이동할 수 있습니다."
+        },
+        {
+          title: "빠른 측정 · ZIP 업로드 측정",
+          icon: "fas fa-bolt",
+          content: "빠른 측정은 붙여 넣은 코드의 포함 관계와 함수 호출, 클래스 필드의 읽기·쓰기 관계를 그래프로 표현합니다. ZIP 업로드 측정은 구조 추출과 품질 분석을 함께 수행하며, 서버 DB에 저장하지 않는 1회성 분석으로 제공합니다."
+        },
+        {
+          title: "품질 지표와 코드 스멜 분석",
+          icon: "fas fa-chart-column",
+          content: "PyExamine을 바탕으로 재작성한 분석기가 49개 탐지기로 코드·구조·아키텍처 스멜을 찾고, 결합도(CBO)·복잡도(WMC)·응집도(LCOM) 등 클래스 지표 7종을 계산합니다. 코드 품질 점수는 파일별 유지보수성 지수(MI)를 코드 줄 수로 가중 평균하며, 백엔드가 값을 다시 계산해 검증합니다. 측정하지 못한 값은 0으로 채우지 않고 미측정으로 구분합니다."
+        },
+        {
+          title: "스멜과 구조의 연결",
+          icon: "fas fa-location-crosshairs",
+          content: "ZIP 측정에서는 스멜을 이름이 아닌 파일과 줄 범위를 기준으로 가장 안쪽의 클래스·함수에 배치하고, 여러 위치에 걸친 스멜은 관련 노드마다 표시합니다. 프로젝트 측정에서는 탐지 목록에서 해당 코드의 구조 화면으로 바로 이동할 수 있습니다."
+        },
+        {
+          title: "커밋 단위 자동 분석",
+          icon: "fas fa-code-commit",
+          content: "연결된 GitHub 저장소에 새 커밋이 생기면 Jenkins가 격리된 워커 VM에 분석을 맡기고, Tree-sitter·PyExamine·Semgrep·OSV-Scanner 네 엔진의 결과를 커밋에 묶어 저장합니다. 실행 이미지와 분석기 버전을 고정해 어떤 환경에서 나온 결과인지 추적할 수 있도록 했습니다."
+        },
+        {
+          title: "AI 보조 기능",
+          icon: "fas fa-robot",
+          content: "선택한 노드의 문제점과 개선 방향을 설명하는 AI 코멘트, 리팩토링 제안, 테스트 자동 생성, 코딩 보조를 제공합니다. AI가 만든 테스트는 구문 검사를 거쳐 후보로 올라가고 사람이 채택한 뒤 실행하며, 코드 변경 역시 바로 반영하지 않고 제안으로 제공합니다."
+        },
+        {
+          title: "요구사항 · 설계 · 보안",
+          icon: "fas fa-list-check",
+          content: "요구사항의 변경 이력과 진척을 관리하고 관련 코드와의 관계를 그래프로 보여 줍니다. 저장소 원본에서 ERD·UML을 자동 생성하며, 코드 보안과 의존성 취약점 탐지 결과를 CWE·패키지별로 묶어 제공합니다."
+        }
+      ],
+      outcome: "구조를 계층별 관계형 테이블로 나눠 저장해, 전체 JSON을 한 번에 읽을 때 평균 606.8ms이던 조회 시간을 50.0ms로 약 12분의 1로 줄였습니다(stable-baselines3 스냅샷 기준 벤치마크). 구조 탐색부터 품질 측정, 커밋별 자동 분석, AI 보조까지 이어지는 플랫폼을 실제 서비스로 운영하고 있으며, RE:FACTORY 프로젝트로 수상 3회와 논문 1편의 성과를 거두었습니다."
+    },
     detail:
       "RE:FACTORY는 AST 기반 코드 구조 시각화와 LLM 의미 분석을 결합해 코드 품질을 평가하고 리팩토링 방향을 제안하는 코드 분석 플랫폼입니다.",
   },

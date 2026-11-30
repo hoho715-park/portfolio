@@ -282,6 +282,8 @@ function getTechIcon(tech) {
     "Claude API": "fas fa-robot",
     "Chrome Extension (Manifest V3)": "fab fa-chrome",
     "MySQL": "fas fa-database",
+    "NestJS": "fas fa-server",
+    "Docker": "fab fa-docker",
     "Flask": "fas fa-flask",
     "scikit-learn": "fas fa-diagram-project",
     "KNN": "fas fa-circle-nodes"
