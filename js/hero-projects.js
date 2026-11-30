@@ -42,9 +42,12 @@ function renderHeroProject(project) {
 
   return `
     <div class="hero-project">
-      <button type="button" class="hero-project-main" data-id="${project.id}" aria-label="${project.title} 프로젝트 보기">
+      <button type="button" class="hero-project-main" data-id="${project.id}" aria-label="${project.title} - ${project.tagline}, 프로젝트 보기">
         <span class="hero-project-logo"><img src="${project.logo}" alt=""></span>
-        <span class="hero-project-name">${project.title}</span>
+        <span class="hero-project-text">
+          <span class="hero-project-name">${project.title}</span>
+          <span class="hero-project-tagline">${project.tagline}</span>
+        </span>
         <i class="fas fa-chevron-right hero-project-arrow"></i>
       </button>
       <div class="hero-project-results">${results}</div>
