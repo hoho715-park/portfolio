@@ -1,0 +1,518 @@
+/* ===================================
+   Guider JS - Guider 데모 (채팅 → 클릭 위치 안내)
+   =================================== */
+
+/*
+ * 실제 Guider 는 DOM 요약 + Claude API 로 의도를 매칭하지만,
+ * GitHub Pages(정적 호스팅)에는 서버가 없어 API 키를 숨길 수 없다.
+ * 그래서 이 데모는 "키워드 규칙"으로 의도를 매칭하고,
+ * 화살표·하이라이트 안내만 실제 Guider 와 같은 방식으로 보여준다.
+ */
+
+const GUIDER_DEFAULT_PROJECT_ID = 13;
+
+/* 질문에 프로젝트 이름이 있으면 해당 프로젝트로 안내 (없으면 Guider) */
+const guiderProjectKeywords = [
+  { id: 13, words: ["guider", "가이더"] },
+  { id: 1, words: ["ieum", "이음"] },
+  { id: 14, words: ["refactory", "리팩토리", "리팩터리"] },
+];
+
+/* 첫 화면 예시 질문 카드 */
+const guiderSuggestionsData = ["논문을 확인하고 싶어", "이력서 받으려면 어떻게 해?", "수상 내역 보여줘"];
+
+/**
+ * 의도 목록 — words 중 하나라도 포함되면 매칭 (점수가 가장 높은 의도 선택)
+ * targets: 후보 요소들. 현재 화면에 보이는 후보를 우선 안내하고, 없으면 첫 후보로 이동
+ */
+const guiderIntentsData = [
+  {
+    key: "paper",
+    label: "논문 보기",
+    words: ["논문", "페이퍼", "paper", "학회", "저널", "연구"],
+    targets: (pid) => [
+      { selector: `.hero-project-result[data-project-id="${pid}"][data-action="paper"]`, place: "메인 화면 '주요 프로젝트'의 [논문] 버튼" },
+      { selector: `.project-card[data-id="${pid}"] .btn-paper`, place: "Projects 카드의 [논문보기] 버튼", projectId: pid },
+    ],
+    reply: (name) => `${name}의 논문은 여기서 볼 수 있어요. 표시된 버튼을 누르면 PDF 뷰어가 열려요.`,
+  },
+  {
+    key: "award",
+    label: "수상 내역",
+    words: ["수상", "상장", "어워드", "award", "대회", "입상", "대상"],
+    targets: (pid) => [
+      { selector: `.hero-project-result[data-project-id="${pid}"][data-action="award"]`, place: "메인 화면 '주요 프로젝트'의 [수상] 버튼" },
+      { selector: `.project-card[data-id="${pid}"] .btn-award`, place: "Projects 카드의 [상장보기] 버튼", projectId: pid },
+    ],
+    reply: (name) => `${name}의 상장은 이 버튼을 누르면 모아서 볼 수 있어요.`,
+  },
+  {
+    key: "patent",
+    label: "특허",
+    words: ["특허", "patent", "출원"],
+    targets: () => [
+      { selector: `.hero-project-result[data-project-id="13"][data-action="patent"]`, place: "메인 화면 '주요 프로젝트'의 [특허] 버튼" },
+      { selector: `.project-card[data-id="13"] .btn-patent`, place: "Projects 카드의 [특허보기] 버튼", projectId: 13 },
+    ],
+    reply: () => "특허는 Guider 프로젝트에 있어요. 이 버튼을 눌러 보세요.",
+  },
+  {
+    key: "demo",
+    label: "시연 영상",
+    words: ["시연", "영상", "데모", "demo", "video", "동영상"],
+    targets: (pid) => [
+      { selector: `.hero-project-main[data-id="${pid}"]`, place: "메인 화면 '주요 프로젝트'의 카드" },
+      { selector: `.project-card[data-id="${pid}"] .project-image-wrapper`, place: "Projects 섹션의 프로젝트 카드", projectId: pid },
+    ],
+    reply: (name) => `${name} 카드를 누르면 상세 모달이 열리고, 아래쪽에서 시연 영상을 볼 수 있어요.`,
+  },
+  {
+    key: "resume",
+    label: "이력서",
+    words: ["이력서", "resume", "cv", "레쥬메", "경력기술서"],
+    targets: () => [{ selector: ".btn-resume-download", place: "메인 화면의 [이력서 다운로드] 버튼" }],
+    reply: () => "이력서는 이 버튼으로 바로 PDF를 내려받을 수 있어요.",
+  },
+  {
+    key: "contact",
+    label: "연락하기",
+    words: ["연락", "메일", "이메일", "email", "문의", "컨택", "contact", "전화", "채용", "제안"],
+    targets: () => [
+      { selector: '.nav-link[href="#contact"]', place: "상단 메뉴의 [Contact]" },
+      { selector: ".contact-form-wrapper", place: "Contact 섹션의 메일 폼" },
+    ],
+    reply: () => "Contact 섹션에서 연락처를 확인하거나, 폼으로 바로 메일을 보낼 수 있어요.",
+  },
+  {
+    key: "github",
+    label: "GitHub",
+    words: ["github", "깃허브", "깃헙", "레포", "소스코드"],
+    targets: () => [{ selector: '.archiving-section a[href*="github.com/hoho715-park"]', place: "Archiving 섹션의 GitHub 카드" }],
+    reply: () => "GitHub 저장소는 이 카드를 누르면 새 탭에서 열려요.",
+  },
+  {
+    key: "blog",
+    label: "개발 블로그",
+    words: ["블로그", "blog", "devlog", "포스팅"],
+    targets: () => [{ selector: '.archiving-section a[href*="hoho_devlog"]', place: "Archiving 섹션의 블로그 카드" }],
+    reply: () => "개발 블로그는 이 카드를 누르면 열려요.",
+  },
+  {
+    key: "gpa",
+    label: "학점",
+    words: ["학점", "gpa", "성적", "평점"],
+    targets: () => [{ selector: ".gpa-section", place: "About 섹션의 GPA 차트" }],
+    reply: () => "학기별 학점은 About 섹션의 이 차트에서 볼 수 있어요.",
+  },
+  {
+    key: "education",
+    label: "학력",
+    words: ["학력", "학교", "대학", "전공", "education"],
+    targets: () => [{ selector: ".education-section", place: "About 섹션의 학력 타임라인" }],
+    reply: () => "학력은 About 섹션의 이 영역에 정리돼 있어요.",
+  },
+  {
+    key: "skills",
+    label: "기술 스택",
+    words: ["기술", "스택", "스킬", "skill", "stack", "언어", "프레임워크"],
+    targets: () => [
+      { selector: '.nav-link[href="#skills"]', place: "상단 메뉴의 [Skills]" },
+      { selector: ".skills-filter", place: "Skills 섹션의 분야 필터" },
+    ],
+    reply: () => "기술 스택은 Skills 섹션에서 분야별로 필터링해서 볼 수 있어요.",
+  },
+  {
+    key: "projects",
+    label: "프로젝트",
+    words: ["프로젝트", "project", "포트폴리오", "작업물"],
+    targets: () => [
+      { selector: '.nav-link[href="#projects"]', place: "상단 메뉴의 [Projects]" },
+      { selector: ".projects-section .section-header", place: "Projects 섹션" },
+    ],
+    reply: () => "전체 프로젝트는 Projects 섹션에 있어요. 카드를 누르면 상세 내용이 열려요.",
+  },
+  {
+    key: "about",
+    label: "자기소개",
+    words: ["소개", "누구", "about", "자기소개", "프로필"],
+    targets: () => [
+      { selector: '.nav-link[href="#about"]', place: "상단 메뉴의 [About]" },
+      { selector: ".about-intro", place: "About 섹션의 자기소개" },
+    ],
+    reply: () => "자기소개는 About 섹션에서 볼 수 있어요.",
+  },
+];
+
+/* 상태 */
+let guiderPanel = null;
+let guiderLauncher = null;
+let guiderMessages = null;
+let guiderInput = null;
+let guiderOverlay = null;
+let guiderActiveTarget = null;
+let guiderTrackFrame = null;
+let guiderBusy = false;
+
+/**
+ * Guider 데모 초기화 — 런처 버튼 + 채팅 패널 + 안내 오버레이 생성
+ */
+function initGuider() {
+  const root = document.createElement("div");
+  root.className = "guider-root";
+  root.innerHTML = `
+    <div class="guider-panel" role="dialog" aria-label="Guider 데모 채팅" aria-hidden="true">
+      <div class="guider-header">
+        <img class="guider-header-logo" src="images/project/logo/guider.png" alt="">
+        <strong class="guider-header-title">Guider</strong>
+        <span class="guider-header-divider">|</span>
+        <span class="guider-header-site">PSH.DEV</span>
+        <button type="button" class="guider-close" aria-label="Guider 닫기"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="guider-messages" aria-live="polite">
+        <div class="guider-welcome">
+          <img class="guider-welcome-logo" src="images/project/logo/guider.png" alt="">
+          <h3 class="guider-welcome-title">무엇을 도와드릴까요?</h3>
+          <p class="guider-welcome-desc">현재 페이지에서 찾고 싶은 것이나<br>하고 싶은 작업을 자유롭게 물어보세요.</p>
+          <div class="guider-suggestions"></div>
+        </div>
+      </div>
+      <form class="guider-form">
+        <div class="guider-input-box">
+          <textarea class="guider-input" rows="1" placeholder="어떤 것을 찾고 계신가요?" maxlength="80" aria-label="질문 입력"></textarea>
+          <button type="button" class="guider-mic" aria-label="음성 입력"><i class="fas fa-microphone"></i></button>
+          <button type="submit" class="guider-send" aria-label="보내기"><i class="fas fa-arrow-down"></i></button>
+        </div>
+        <p class="guider-note">Enter로 전송 · Shift+Enter로 줄바꿈 · 키워드 기반 데모</p>
+      </form>
+    </div>
+    <button type="button" class="guider-launcher" aria-label="Guider 데모 열기" aria-expanded="false">
+      <img src="images/project/logo/guider.png" alt="">
+    </button>
+  `;
+  document.body.appendChild(root);
+
+  guiderOverlay = document.createElement("div");
+  guiderOverlay.className = "guider-overlay";
+  guiderOverlay.innerHTML = `
+    <div class="guider-highlight"></div>
+    <div class="guider-pointer">
+      <span class="guider-pointer-label">여기를 클릭하세요</span>
+      <i class="fas fa-arrow-down guider-pointer-arrow"></i>
+    </div>
+  `;
+  document.body.appendChild(guiderOverlay);
+
+  guiderPanel = root.querySelector(".guider-panel");
+  guiderLauncher = root.querySelector(".guider-launcher");
+  guiderMessages = root.querySelector(".guider-messages");
+  guiderInput = root.querySelector(".guider-input");
+
+  renderGuiderSuggestions(root.querySelector(".guider-suggestions"));
+
+  guiderLauncher.addEventListener("click", () => toggleGuiderPanel());
+  root.querySelector(".guider-close").addEventListener("click", () => toggleGuiderPanel(false));
+
+  const form = root.querySelector(".guider-form");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = guiderInput.value.trim();
+    if (!text) return;
+    guiderInput.value = "";
+    resizeGuiderInput();
+    handleGuiderQuestion(text);
+  });
+
+  // Enter 전송, Shift+Enter 줄바꿈 (한글 조합 중 Enter 는 무시)
+  guiderInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  guiderInput.addEventListener("input", resizeGuiderInput);
+
+  // 음성 입력은 데모에서 미지원
+  root.querySelector(".guider-mic").addEventListener("click", () => {
+    hideGuiderWelcome();
+    addGuiderMessage("bot", "데모 버전에서는 음성 입력을 지원하지 않아요. 텍스트로 물어봐 주세요 🙂");
+  });
+
+  // 안내 중에는 어디든 클릭하거나 ESC 를 누르면 안내 종료 (패널 내부 클릭은 제외)
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (!guiderActiveTarget || root.contains(e.target)) return;
+      clearGuiderPointer();
+    },
+    true,
+  );
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && guiderActiveTarget) clearGuiderPointer();
+  });
+}
+
+/** 예시 질문 카드 렌더링 */
+function renderGuiderSuggestions(container) {
+  container.innerHTML = guiderSuggestionsData
+    .map(
+      (text) =>
+        `<button type="button" class="guider-example" data-question="${text}"><span class="guider-example-label">예시</span><span class="guider-example-text">"${text}"</span></button>`,
+    )
+    .join("");
+
+  container.addEventListener("click", (e) => {
+    const card = e.target.closest(".guider-example");
+    if (card) handleGuiderQuestion(card.dataset.question);
+  });
+}
+
+/** 첫 대화가 시작되면 환영 화면 제거 */
+function hideGuiderWelcome() {
+  const welcome = guiderMessages.querySelector(".guider-welcome");
+  if (welcome) welcome.remove();
+}
+
+/** 입력창 높이를 내용에 맞게 (최대 4줄) */
+function resizeGuiderInput() {
+  guiderInput.style.height = "auto";
+  guiderInput.style.height = `${Math.min(guiderInput.scrollHeight, 96)}px`;
+}
+
+/** 패널 열기/닫기 */
+function toggleGuiderPanel(force) {
+  const open = typeof force === "boolean" ? force : !guiderPanel.classList.contains("open");
+  guiderPanel.classList.toggle("open", open);
+  guiderPanel.setAttribute("aria-hidden", String(!open));
+  guiderLauncher.classList.toggle("is-open", open);
+  guiderLauncher.setAttribute("aria-expanded", String(open));
+  if (open) {
+    guiderLauncher.classList.add("seen");
+    setTimeout(() => guiderInput.focus(), 200);
+  }
+}
+
+/** 채팅 메시지 추가 (html=true 는 내부 고정 문구에만 사용) */
+function addGuiderMessage(role, content, html = false) {
+  const bubble = document.createElement("div");
+  bubble.className = `guider-msg guider-msg-${role}`;
+  if (html) {
+    bubble.innerHTML = content;
+  } else {
+    bubble.textContent = content;
+  }
+  guiderMessages.appendChild(bubble);
+  guiderMessages.scrollTop = guiderMessages.scrollHeight;
+  return bubble;
+}
+
+/** 질문 처리: 분석 연출 → 의도 매칭 → 안내 */
+async function handleGuiderQuestion(text) {
+  if (guiderBusy) return;
+  guiderBusy = true;
+  clearGuiderPointer();
+  hideGuiderWelcome();
+  addGuiderMessage("user", text);
+
+  const intent = matchGuiderIntent(text);
+  const projectId = detectGuiderProject(text);
+  const clickableCount = document.querySelectorAll("a, button, input, select, textarea, [role='button']").length;
+
+  // 실제 Guider 의 처리 단계를 짧게 보여주는 연출
+  const thinking = addGuiderMessage("bot", "", true);
+  thinking.classList.add("guider-msg-thinking");
+  const steps = [
+    `🔍 현재 페이지 DOM 분석 중… (클릭 가능한 요소 ${clickableCount}개)`,
+    `🧠 질문 의도 파악 중…${intent ? ` → <b>${intent.label}</b>` : ""}`,
+    "🎯 화면에서 클릭할 요소 찾는 중…",
+  ];
+  for (const step of steps) {
+    thinking.innerHTML = step;
+    guiderMessages.scrollTop = guiderMessages.scrollHeight;
+    await guiderWait(520);
+  }
+  thinking.remove();
+
+  if (!intent) {
+    addGuiderMessage(
+      "bot",
+      "음, 어떤 걸 찾으시는지 잘 모르겠어요 🤔<br>이런 걸 물어볼 수 있어요: <b>논문 · 수상 · 특허 · 시연 영상 · 이력서 · 연락처 · GitHub · 블로그 · 학점 · 기술 스택</b>",
+      true,
+    );
+    guiderBusy = false;
+    return;
+  }
+
+  const candidates = intent.targets(projectId);
+  const chosen = pickGuiderTarget(candidates);
+  if (!chosen) {
+    addGuiderMessage("bot", "지금 화면에서 해당 요소를 찾지 못했어요. 잠시 후 다시 시도해 주세요.");
+    guiderBusy = false;
+    return;
+  }
+
+  const project = projectsData.find((p) => p.id === projectId);
+  addGuiderMessage(
+    "bot",
+    `${intent.reply(project ? project.title : "Guider")}<span class="guider-msg-place"><i class="fas fa-location-arrow"></i>${chosen.place}</span>`,
+    true,
+  );
+
+  await showGuiderPointer(chosen);
+  guiderBusy = false;
+}
+
+/** 키워드 점수로 의도 매칭 (가장 많이 일치한 의도) */
+function matchGuiderIntent(text) {
+  const normalized = text.toLowerCase().replace(/\s+/g, "");
+  let best = null;
+  let bestScore = 0;
+
+  guiderIntentsData.forEach((intent) => {
+    const score = intent.words.reduce((sum, word) => sum + (normalized.includes(word) ? word.length : 0), 0);
+    if (score > bestScore) {
+      best = intent;
+      bestScore = score;
+    }
+  });
+  return best;
+}
+
+/** 질문 속 프로젝트 이름 감지 (없으면 Guider) */
+function detectGuiderProject(text) {
+  const normalized = text.toLowerCase().replace(/\s+/g, "");
+  const found = guiderProjectKeywords.find((p) => p.words.some((w) => normalized.includes(w)));
+  return found ? found.id : GUIDER_DEFAULT_PROJECT_ID;
+}
+
+/** 후보 중 현재 화면에 보이는 요소를 우선 선택, 없으면 존재하는 첫 후보 */
+function pickGuiderTarget(candidates) {
+  const usable = candidates.filter((c) => document.querySelector(c.selector) || c.projectId);
+  return usable.find((c) => isGuiderInView(document.querySelector(c.selector))) || usable[0] || null;
+}
+
+/** 요소가 현재 뷰포트 안에 보이는지 (오프캔버스 메뉴·다른 페이지 카드 제외) */
+function isGuiderInView(el) {
+  if (!el) return false;
+  const rect = el.getBoundingClientRect();
+  const navbar = document.querySelector(".navbar");
+  const top = el.closest(".navbar") ? 0 : navbar ? navbar.offsetHeight : 0;
+  return (
+    rect.width > 0 &&
+    rect.height > 0 &&
+    rect.top >= top &&
+    rect.bottom <= window.innerHeight &&
+    rect.left >= 0 &&
+    rect.right <= window.innerWidth
+  );
+}
+
+/** 대상 요소로 스크롤한 뒤 화살표·하이라이트 표시 */
+async function showGuiderPointer(target) {
+  // Projects 카드가 다른 페이지(슬라이드)에 있으면 먼저 해당 페이지로 이동
+  if (target.projectId) moveGuiderProjectPage(target.projectId);
+
+  const el = document.querySelector(target.selector);
+  if (!el) return;
+
+  // 모바일이거나 패널이 대상을 가리면 패널을 접어 둔다
+  if (window.innerWidth <= MOBILE_BREAKPOINT) toggleGuiderPanel(false);
+
+  if (!isGuiderInView(el)) {
+    const rect = el.getBoundingClientRect();
+    const top = rect.top + window.scrollY - window.innerHeight / 2 + rect.height / 2;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    await waitGuiderScrollEnd();
+  }
+
+  if (guiderPanel.classList.contains("open") && isGuiderOverlapping(el, guiderPanel)) {
+    toggleGuiderPanel(false);
+  }
+
+  guiderActiveTarget = el;
+  guiderOverlay.classList.add("active");
+  trackGuiderPointer();
+}
+
+/** 프로젝트 슬라이더를 해당 카드가 보이는 페이지로 이동 (projects.js 상태 사용) */
+function moveGuiderProjectPage(projectId) {
+  const index = projectsData.findIndex((p) => p.id === projectId);
+  if (index < 0) return;
+  if (isMobileMode) {
+    mobileCurrentIndex = index;
+  } else {
+    currentPage = Math.floor(index / cardsPerPage);
+  }
+  updateUI();
+}
+
+/** 매 프레임 대상 위치를 따라가며 화살표·하이라이트 갱신 */
+function trackGuiderPointer() {
+  cancelAnimationFrame(guiderTrackFrame);
+  const highlight = guiderOverlay.querySelector(".guider-highlight");
+  const pointer = guiderOverlay.querySelector(".guider-pointer");
+
+  const update = () => {
+    if (!guiderActiveTarget) return;
+    const rect = guiderActiveTarget.getBoundingClientRect();
+    const pad = 6;
+
+    highlight.style.left = `${rect.left - pad}px`;
+    highlight.style.top = `${rect.top - pad}px`;
+    highlight.style.width = `${rect.width + pad * 2}px`;
+    highlight.style.height = `${rect.height + pad * 2}px`;
+
+    // 위쪽 공간이 부족하면 화살표를 아래에 두고 위를 가리킨다
+    const below = rect.top < 110;
+    pointer.classList.toggle("below", below);
+    const centerX = Math.min(Math.max(rect.left + rect.width / 2, 90), window.innerWidth - 90);
+    pointer.style.left = `${centerX}px`;
+    pointer.style.top = below ? `${rect.bottom + pad + 8}px` : `${rect.top - pad - 8}px`;
+
+    guiderTrackFrame = requestAnimationFrame(update);
+  };
+  update();
+}
+
+/** 안내 종료 */
+function clearGuiderPointer() {
+  guiderActiveTarget = null;
+  cancelAnimationFrame(guiderTrackFrame);
+  if (guiderOverlay) guiderOverlay.classList.remove("active");
+}
+
+/** 두 요소가 화면상에서 겹치는지 */
+function isGuiderOverlapping(a, b) {
+  const r1 = a.getBoundingClientRect();
+  const r2 = b.getBoundingClientRect();
+  return !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
+}
+
+/** 스크롤이 멈출 때까지 대기 (최대 1.5초) */
+function waitGuiderScrollEnd() {
+  return new Promise((resolve) => {
+    let last = window.scrollY;
+    let still = 0;
+    const started = Date.now();
+    const check = () => {
+      if (window.scrollY === last) {
+        still++;
+      } else {
+        still = 0;
+        last = window.scrollY;
+      }
+      if (still >= 6 || Date.now() - started > 1500) {
+        resolve();
+      } else {
+        requestAnimationFrame(check);
+      }
+    };
+    requestAnimationFrame(check);
+  });
+}
+
+/** 지정 시간 대기 */
+function guiderWait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+window.initGuider = initGuider;

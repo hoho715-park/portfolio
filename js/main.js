@@ -31,11 +31,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // 스킬 필터 초기화
     initSkillsFilter();
 
-    // 프로젝트 페이지네이션 초기화
-    initProjects();
+    // 프로젝트 목록은 projects.js 로드 시 init() 으로 자동 렌더링됨
 
     // Contact Form 초기화
     initContactForm();
+
+    // Guider 데모 (채팅 → 클릭 위치 안내)
+    initGuider();
 
     // 콘솔 메시지
     printConsoleMessage();
