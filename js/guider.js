@@ -11,11 +11,14 @@
 
 const GUIDER_DEFAULT_PROJECT_ID = 13;
 
-/* 질문에 프로젝트 이름이 있으면 해당 프로젝트로 안내 (없으면 Guider) */
+/* 재질문 시 선택지로 보여줄 프로젝트 (메인 '주요 프로젝트'와 같은 순서) */
+const GUIDER_CHOICE_PROJECT_IDS = [13, 1, 14];
+
+/* 질문에 프로젝트 이름이 있으면 해당 프로젝트로 안내 (없으면 재질문 또는 Guider) */
 const guiderProjectKeywords = [
   { id: 13, words: ["guider", "가이더"] },
   { id: 1, words: ["ieum", "이음"] },
-  { id: 14, words: ["refactory", "리팩토리", "리팩터리"] },
+  { id: 14, words: ["refactory", "re:factory", "리팩토리", "리팩터리"] },
 ];
 
 /* 첫 화면 예시 질문 카드 */
@@ -29,6 +32,7 @@ const guiderIntentsData = [
   {
     key: "paper",
     label: "논문 보기",
+    askProject: { noun: "논문", has: (p) => (p.achievements || {}).paper > 0, count: (p) => `논문 ${p.achievements.paper}편` },
     words: ["논문", "페이퍼", "paper", "학회", "저널", "연구"],
     targets: (pid) => [
       { selector: `.hero-project-result[data-project-id="${pid}"][data-action="paper"]`, place: "메인 화면 '주요 프로젝트'의 [논문] 버튼" },
@@ -39,6 +43,7 @@ const guiderIntentsData = [
   {
     key: "award",
     label: "수상 내역",
+    askProject: { noun: "수상 내역", has: (p) => (p.achievements || {}).award > 0, count: (p) => `수상 ${p.achievements.award}회` },
     words: ["수상", "상장", "어워드", "award", "대회", "입상", "대상"],
     targets: (pid) => [
       { selector: `.hero-project-result[data-project-id="${pid}"][data-action="award"]`, place: "메인 화면 '주요 프로젝트'의 [수상] 버튼" },
@@ -59,6 +64,11 @@ const guiderIntentsData = [
   {
     key: "demo",
     label: "시연 영상",
+    askProject: {
+      noun: "시연 영상",
+      has: (p) => Boolean(p.detailData && p.detailData.demoVideos),
+      count: (p) => `영상 ${p.detailData.demoVideos.length}개`,
+    },
     words: ["시연", "영상", "데모", "demo", "video", "동영상"],
     targets: (pid) => [
       { selector: `.hero-project-main[data-id="${pid}"]`, place: "메인 화면 '주요 프로젝트'의 카드" },
@@ -152,6 +162,7 @@ let guiderOverlay = null;
 let guiderActiveTarget = null;
 let guiderTrackFrame = null;
 let guiderBusy = false;
+let guiderPendingIntent = null; // 프로젝트 재질문 중인 의도
 
 /**
  * Guider 데모 초기화 — 런처 버튼 + 채팅 패널 + 안내 오버레이 생성
@@ -230,6 +241,15 @@ function initGuider() {
     }
   });
   guiderInput.addEventListener("input", resizeGuiderInput);
+
+  // 재질문 선택지(프로젝트 버튼) 클릭 → 해당 프로젝트로 이어서 안내
+  guiderMessages.addEventListener("click", (e) => {
+    const choice = e.target.closest(".guider-choice");
+    if (!choice || guiderBusy) return;
+    choice.closest(".guider-choices").classList.add("answered");
+    choice.classList.add("selected");
+    handleGuiderQuestion(choice.dataset.title);
+  });
 
   // 음성 입력은 데모에서 미지원
   root.querySelector(".guider-mic").addEventListener("click", () => {
@@ -318,8 +338,12 @@ async function handleGuiderQuestion(text) {
   hideGuiderWelcome();
   addGuiderMessage("user", text);
 
-  const intent = matchGuiderIntent(text);
+  let intent = matchGuiderIntent(text);
   const projectId = detectGuiderProject(text);
+
+  // 직전에 "어떤 프로젝트?"를 물었고, 이번 답에 프로젝트 이름만 있으면 그 의도로 이어서 안내
+  if (!intent && projectId && guiderPendingIntent) intent = guiderPendingIntent;
+  guiderPendingIntent = null;
   const clickableCount = document.querySelectorAll("a, button, input, select, textarea, [role='button']").length;
 
   // 실제 Guider 의 처리 단계를 짧게 보여주는 연출
@@ -347,7 +371,15 @@ async function handleGuiderQuestion(text) {
     return;
   }
 
-  const candidates = intent.targets(projectId);
+  // 여러 프로젝트에 해당하는 질문인데 프로젝트를 말하지 않았으면 재질문
+  if (intent.askProject && !projectId) {
+    askGuiderProject(intent);
+    guiderBusy = false;
+    return;
+  }
+
+  const targetProjectId = projectId || GUIDER_DEFAULT_PROJECT_ID;
+  const candidates = intent.targets(targetProjectId);
   const chosen = pickGuiderTarget(candidates);
   if (!chosen) {
     addGuiderMessage("bot", "지금 화면에서 해당 요소를 찾지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -355,7 +387,7 @@ async function handleGuiderQuestion(text) {
     return;
   }
 
-  const project = projectsData.find((p) => p.id === projectId);
+  const project = projectsData.find((p) => p.id === targetProjectId);
   addGuiderMessage(
     "bot",
     `${intent.reply(project ? project.title : "Guider")}<span class="guider-msg-place"><i class="fas fa-location-arrow"></i>${chosen.place}</span>`,
@@ -364,6 +396,32 @@ async function handleGuiderQuestion(text) {
 
   await showGuiderPointer(chosen);
   guiderBusy = false;
+}
+
+/** "어떤 프로젝트의 ~을 보고 싶으세요?" 재질문 + 프로젝트 선택 버튼 */
+function askGuiderProject(intent) {
+  const ask = intent.askProject;
+  const projects = GUIDER_CHOICE_PROJECT_IDS.map((id) => projectsData.find((p) => p.id === id)).filter(
+    (p) => p && ask.has(p),
+  );
+
+  const choices = projects
+    .map(
+      (p) => `
+        <button type="button" class="guider-choice" data-title="${p.title}">
+          <img src="${p.logo}" alt="">
+          <span class="guider-choice-name">${p.title}</span>
+          <span class="guider-choice-count">${ask.count(p)}</span>
+        </button>`,
+    )
+    .join("");
+
+  addGuiderMessage(
+    "bot",
+    `${ask.noun}은 여러 프로젝트에 있어요. <b>어떤 프로젝트</b>의 ${ask.noun}을 보고 싶으세요?<div class="guider-choices">${choices}</div>`,
+    true,
+  );
+  guiderPendingIntent = intent;
 }
 
 /** 키워드 점수로 의도 매칭 (가장 많이 일치한 의도) */
@@ -382,11 +440,11 @@ function matchGuiderIntent(text) {
   return best;
 }
 
-/** 질문 속 프로젝트 이름 감지 (없으면 Guider) */
+/** 질문 속 프로젝트 이름 감지 (없으면 null) */
 function detectGuiderProject(text) {
   const normalized = text.toLowerCase().replace(/\s+/g, "");
   const found = guiderProjectKeywords.find((p) => p.words.some((w) => normalized.includes(w)));
-  return found ? found.id : GUIDER_DEFAULT_PROJECT_ID;
+  return found ? found.id : null;
 }
 
 /** 후보 중 현재 화면에 보이는 요소를 우선 선택, 없으면 존재하는 첫 후보 */

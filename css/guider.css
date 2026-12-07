@@ -254,6 +254,65 @@
   border: 1px dashed #dcdce6;
 }
 
+/* 재질문: 프로젝트 선택 버튼 */
+.guider-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  white-space: normal;
+}
+
+.guider-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--white);
+  border: 1px solid #f3d9ee;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.guider-choice:hover {
+  background: #fbf0f8;
+  border-color: #eab8de;
+}
+
+.guider-choice img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.guider-choice-name {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.guider-choice-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #d6338f;
+}
+
+/* 하나를 고르면 나머지는 흐리게, 다시 누를 수 없게 */
+.guider-choices.answered .guider-choice {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.guider-choices.answered .guider-choice.selected {
+  opacity: 1;
+  border-color: #d6338f;
+  background: #fbf0f8;
+}
+
 .guider-msg-place {
   display: flex;
   align-items: center;
