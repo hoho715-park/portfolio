@@ -32,6 +32,41 @@ const guiderSuggestionsData = ["논문을 확인하고 싶어", "이력서 받�
  */
 const guiderIntentsData = [
   {
+    key: "phone",
+    label: "전화번호",
+    words: ["전화번호", "전화", "연락처", "핸드폰", "휴대폰", "번호", "phone"],
+    info: { nav: '.nav-link[href="#about"]', find: () => findGuiderInfoValue("연락처"), place: "상단 메뉴 [About] → 기본 정보의 '연락처'" },
+    reply: () => "전화번호는 About 섹션의 기본 정보에 있어요.",
+  },
+  {
+    key: "email",
+    label: "이메일",
+    words: ["이메일", "메일", "email", "mail", "gmail"],
+    info: { nav: '.nav-link[href="#about"]', find: () => findGuiderInfoValue("이메일"), place: "상단 메뉴 [About] → 기본 정보의 '이메일'" },
+    reply: () => "이메일 주소는 About 섹션의 기본 정보에 있어요.",
+  },
+  {
+    key: "birth",
+    label: "생년월일",
+    words: ["생년월일", "생일", "나이", "몇살", "출생", "birthday"],
+    info: { nav: '.nav-link[href="#about"]', find: () => findGuiderInfoValue("생년월일"), place: "상단 메뉴 [About] → 기본 정보의 '생년월일'" },
+    reply: () => "생년월일은 About 섹션의 기본 정보에 있어요.",
+  },
+  {
+    key: "military",
+    label: "병역",
+    words: ["병역", "군대", "군필", "전역", "military"],
+    info: { nav: '.nav-link[href="#about"]', find: () => findGuiderInfoValue("병역"), place: "상단 메뉴 [About] → 기본 정보의 '병역'" },
+    reply: () => "병역 사항은 About 섹션의 기본 정보에 있어요.",
+  },
+  {
+    key: "mbti",
+    label: "MBTI",
+    words: ["mbti", "엠비티아이", "성격"],
+    info: { nav: '.nav-link[href="#about"]', find: () => findGuiderInfoValue("MBTI"), place: "상단 메뉴 [About] → 기본 정보의 'MBTI'" },
+    reply: () => "MBTI는 About 섹션의 기본 정보에 있어요.",
+  },
+  {
     key: "paper",
     label: "논문 보기",
     askProject: { noun: "논문", has: (p) => (p.achievements || {}).paper > 0, count: (p) => `논문 ${p.achievements.paper}편` },
@@ -102,7 +137,7 @@ const guiderIntentsData = [
   {
     key: "contact",
     label: "연락하기",
-    words: ["연락", "메일", "이메일", "email", "문의", "컨택", "contact", "전화", "채용", "제안"],
+    words: ["연락", "문의", "컨택", "contact", "채용", "제안"],
     targets: () => [
       { selector: '.nav-link[href="#contact"]', place: "상단 메뉴의 [Contact]" },
       { selector: ".contact-form-wrapper", place: "Contact 섹션의 메일 폼" },
@@ -134,8 +169,12 @@ const guiderIntentsData = [
     key: "education",
     label: "학력",
     words: ["학력", "학교", "대학", "전공", "education"],
-    targets: () => [{ selector: ".education-section", place: "About 섹션의 학력 타임라인" }],
-    reply: () => "학력은 About 섹션의 이 영역에 정리돼 있어요.",
+    info: {
+      nav: '.nav-link[href="#about"]',
+      find: () => [...document.querySelectorAll(".education-item:first-child .school-name, .education-item:first-child .school-major")],
+      place: "상단 메뉴 [About] → Education",
+    },
+    reply: () => "홍익대학교 소프트웨어융합학과에 재학 중이에요. 위치를 안내해 드릴게요.",
   },
   {
     key: "skills",
@@ -179,6 +218,9 @@ let guiderActiveTarget = null;
 let guiderTrackFrame = null;
 let guiderBusy = false;
 let guiderPendingIntent = null; // 프로젝트 재질문 중인 의도
+let guiderInfoWatch = null; // 정보 안내: 대상이 화면에 들어오길 기다리는 rAF id
+let guiderInfoNavHandler = null; // 정보 안내: 메뉴 클릭 감지 핸들러
+let guiderInfoToken = 0; // 새 질문이 오면 증가 → 이전 안내의 늦은 형광펜 방지
 
 /**
  * Guider 데모 초기화 — 런처 버튼 + 채팅 패널 + 안내 오버레이 생성
@@ -351,6 +393,7 @@ async function handleGuiderQuestion(text) {
   if (guiderBusy) return;
   guiderBusy = true;
   clearGuiderPointer();
+  clearGuiderInfo();
   hideGuiderWelcome();
   addGuiderMessage("user", text);
 
@@ -380,7 +423,7 @@ async function handleGuiderQuestion(text) {
   if (!intent) {
     addGuiderMessage(
       "bot",
-      "음, 어떤 걸 찾으시는지 잘 모르겠어요 🤔<br>이런 걸 물어볼 수 있어요: <b>논문 · 수상 · 수료증 · 특허 · 시연 영상 · 이력서 · 연락처 · GitHub · 블로그 · 학점 · 기술 스택</b>",
+      "음, 어떤 걸 찾으시는지 잘 모르겠어요 🤔<br>이런 걸 물어볼 수 있어요: <b>전화번호 · 이메일 · 학력 · 논문 · 수상 · 수료증 · 특허 · 시연 영상 · 이력서 · GitHub · 블로그 · 학점 · 기술 스택</b>",
       true,
     );
     guiderBusy = false;
@@ -390,6 +433,24 @@ async function handleGuiderQuestion(text) {
   // 여러 프로젝트에 해당하는 질문인데 프로젝트를 말하지 않았으면 재질문
   if (intent.askProject && !projectId) {
     askGuiderProject(intent);
+    guiderBusy = false;
+    return;
+  }
+
+  // 정보 질문: 그 정보가 있는 곳까지 클릭 안내 → 화면에 보이면 형광펜 표시
+  if (intent.info) {
+    const infoEls = intent.info.find();
+    if (!infoEls.length) {
+      addGuiderMessage("bot", "지금 화면에서 해당 정보를 찾지 못했어요.");
+      guiderBusy = false;
+      return;
+    }
+    addGuiderMessage(
+      "bot",
+      `${intent.reply()}<span class="guider-msg-place"><i class="fas fa-location-arrow"></i>${intent.info.place}</span>`,
+      true,
+    );
+    await showGuiderInfo(intent.info, infoEls);
     guiderBusy = false;
     return;
   }
@@ -518,6 +579,118 @@ async function showGuiderPointer(target) {
   guiderActiveTarget = el;
   guiderOverlay.classList.add("active");
   trackGuiderPointer();
+}
+
+/** About 기본 정보에서 라벨(연락처·이메일 등)에 해당하는 값 요소 */
+function findGuiderInfoValue(label) {
+  const item = [...document.querySelectorAll(".info-list .info-content")].find(
+    (el) => el.querySelector(".label") && el.querySelector(".label").textContent.trim() === label,
+  );
+  return item && item.querySelector(".value") ? [item.querySelector(".value")] : [];
+}
+
+/**
+ * 정보 안내
+ * - 이미 보이면 바로 형광펜
+ * - 안 보이면 상단 메뉴(About 등)에 화살표 → 사용자가 눌러 정보가 화면에 들어오면 형광펜
+ * - 메뉴가 숨겨진 화면(모바일)이면 직접 스크롤 후 형광펜
+ */
+async function showGuiderInfo(info, els) {
+  const first = els[0];
+  if (isGuiderInView(first)) {
+    markGuiderInfo(els);
+    return;
+  }
+
+  const nav = document.querySelector(info.nav);
+  if (!nav || !isGuiderInView(nav)) {
+    if (window.innerWidth <= MOBILE_BREAKPOINT) toggleGuiderPanel(false);
+    await scrollGuiderIntoView(first);
+    markGuiderInfo(els);
+    return;
+  }
+
+  // 1단계: 메뉴 클릭 안내
+  guiderActiveTarget = nav;
+  guiderOverlay.classList.add("active");
+  trackGuiderPointer();
+
+  // 2단계: 정보가 화면에 들어오면 (스크롤이 멈춘 뒤) 형광펜
+  const started = Date.now();
+  const token = guiderInfoToken;
+  let done = false;
+  const finish = async () => {
+    if (done) return;
+    done = true;
+    clearGuiderInfoWatch();
+    clearGuiderPointer();
+    await waitGuiderScrollEnd();
+    if (token !== guiderInfoToken) return;
+    if (!isGuiderInView(first)) await scrollGuiderIntoView(first);
+    if (token !== guiderInfoToken) return;
+    markGuiderInfo(els);
+  };
+  const watch = () => {
+    if (isGuiderInView(first)) {
+      finish();
+    } else if (Date.now() - started < 30000) {
+      guiderInfoWatch = requestAnimationFrame(watch);
+    } else {
+      clearGuiderInfoWatch();
+    }
+  };
+  guiderInfoWatch = requestAnimationFrame(watch);
+
+  // 메뉴를 눌렀는데 섹션 위치상 정보가 화면 밖이면, 스크롤이 끝난 뒤 정보 쪽으로 맞춰 준다
+  guiderInfoNavHandler = () => finish();
+  nav.addEventListener("click", guiderInfoNavHandler, { once: true });
+  guiderInfoNavHandler.nav = nav;
+}
+
+/** 요소가 화면 가운데 오도록 스크롤 */
+async function scrollGuiderIntoView(el) {
+  const rect = el.getBoundingClientRect();
+  const top = rect.top + window.scrollY - window.innerHeight / 2 + rect.height / 2;
+  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  await waitGuiderScrollEnd();
+}
+
+/** 형광펜 연출: 텍스트를 <mark> 로 감싸 왼쪽→오른쪽으로 칠해지게 함 */
+function markGuiderInfo(els) {
+  removeGuiderMarks();
+  els.forEach((el, i) => {
+    const mark = document.createElement("mark");
+    mark.className = "guider-mark";
+    mark.style.animationDelay = `${i * 0.35}s`;
+    while (el.firstChild) mark.appendChild(el.firstChild);
+    el.appendChild(mark);
+  });
+}
+
+/** 형광펜 제거 (<mark> 를 풀어 원래 텍스트로) */
+function removeGuiderMarks() {
+  document.querySelectorAll("mark.guider-mark").forEach((mark) => {
+    const parent = mark.parentNode;
+    while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+    mark.remove();
+  });
+}
+
+/** 정보 안내 감시 중단 */
+function clearGuiderInfoWatch() {
+  cancelAnimationFrame(guiderInfoWatch);
+  guiderInfoWatch = null;
+  if (guiderInfoNavHandler) {
+    guiderInfoNavHandler.nav.removeEventListener("click", guiderInfoNavHandler);
+    guiderInfoNavHandler = null;
+  }
+}
+
+/** 정보 안내 전체 정리 (감시 + 형광펜) */
+function clearGuiderInfo() {
+  guiderInfoToken++;
+  clearGuiderInfoWatch();
+  removeGuiderMarks();
 }
 
 /** 프로젝트 슬라이더를 해당 카드가 보이는 페이지로 이동 (projects.js 상태 사용) */
