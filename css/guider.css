@@ -27,8 +27,12 @@
   box-shadow: 0 12px 30px rgba(139, 44, 255, 0.38), 0 2px 6px rgba(15, 23, 42, 0.12);
 }
 
+/* 채팅창이 열려 있으면 런처는 숨김 (닫으면 다시 나타남) */
 .guider-launcher.is-open {
-  transform: scale(0.94);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.6);
 }
 
 .guider-launcher img {
@@ -51,10 +55,10 @@
 .guider-panel {
   position: fixed;
   right: 24px;
-  bottom: 100px;
+  bottom: 24px;
   z-index: 1500;
   width: 400px;
-  max-height: min(620px, calc(100vh - 130px));
+  max-height: min(620px, calc(100vh - 120px));
   display: flex;
   flex-direction: column;
   background: var(--white);
@@ -438,9 +442,9 @@
   .guider-panel {
     right: 12px;
     left: 12px;
-    bottom: 84px;
+    bottom: 12px;
     width: auto;
-    max-height: calc(100vh - 110px);
+    max-height: calc(100vh - 96px);
     border-radius: 24px;
   }
 }

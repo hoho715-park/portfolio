@@ -19,7 +19,7 @@ const guiderProjectKeywords = [
 ];
 
 /* 첫 화면 예시 질문 카드 */
-const guiderSuggestionsData = ["논문을 확인하고 싶어", "이력서 받으려면 어떻게 해?", "수상 내역 보여줘"];
+const guiderSuggestionsData = ["논문을 확인하고 싶어", "이력서 받으려면 어떻게 해?"];
 
 /**
  * 의도 목록 — words 중 하나라도 포함되면 매칭 (점수가 가장 높은 의도 선택)
