@@ -288,6 +288,12 @@
   object-fit: contain;
 }
 
+/* 로고가 없는 프로젝트는 썸네일을 둥근 사각형으로 잘라 표시 */
+.guider-choice img.is-thumb {
+  object-fit: cover;
+  border-radius: 8px;
+}
+
 .guider-choice-name {
   flex: 1;
   font-size: 0.9rem;

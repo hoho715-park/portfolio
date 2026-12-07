@@ -11,14 +11,16 @@
 
 const GUIDER_DEFAULT_PROJECT_ID = 13;
 
-/* 재질문 시 선택지로 보여줄 프로젝트 (메인 '주요 프로젝트'와 같은 순서) */
-const GUIDER_CHOICE_PROJECT_IDS = [13, 1, 14];
+/* 재질문 선택지 정렬: 메인 '주요 프로젝트'(Guider → IEUM → RE:FACTORY)를 먼저, 나머지는 projectsData 순서 */
+const GUIDER_PRIORITY_PROJECT_IDS = [13, 1, 14];
 
 /* 질문에 프로젝트 이름이 있으면 해당 프로젝트로 안내 (없으면 재질문 또는 Guider) */
 const guiderProjectKeywords = [
   { id: 13, words: ["guider", "가이더"] },
   { id: 1, words: ["ieum", "이음"] },
   { id: 14, words: ["refactory", "re:factory", "리팩토리", "리팩터리"] },
+  { id: 2, words: ["n.o.d.e", "노드"] },
+  { id: 3, words: ["무색무광"] },
 ];
 
 /* 첫 화면 예시 질문 카드 */
@@ -401,15 +403,17 @@ async function handleGuiderQuestion(text) {
 /** "어떤 프로젝트의 ~을 보고 싶으세요?" 재질문 + 프로젝트 선택 버튼 */
 function askGuiderProject(intent) {
   const ask = intent.askProject;
-  const projects = GUIDER_CHOICE_PROJECT_IDS.map((id) => projectsData.find((p) => p.id === id)).filter(
-    (p) => p && ask.has(p),
-  );
+  const rank = (p) => {
+    const i = GUIDER_PRIORITY_PROJECT_IDS.indexOf(p.id);
+    return i < 0 ? GUIDER_PRIORITY_PROJECT_IDS.length + projectsData.indexOf(p) : i;
+  };
+  const projects = projectsData.filter((p) => ask.has(p)).sort((a, b) => rank(a) - rank(b));
 
   const choices = projects
     .map(
       (p) => `
         <button type="button" class="guider-choice" data-title="${p.title}">
-          <img src="${p.logo}" alt="">
+          <img class="${p.logo ? "" : "is-thumb"}" src="${p.logo || p.image}" alt="">
           <span class="guider-choice-name">${p.title}</span>
           <span class="guider-choice-count">${ask.count(p)}</span>
         </button>`,
