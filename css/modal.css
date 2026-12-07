@@ -375,6 +375,10 @@
   color: #fca5a5;
 }
 
+.detail-trouble-label.cause {
+  color: #fcd34d;
+}
+
 .detail-trouble-label.solution {
   color: #86efac;
 }
@@ -388,6 +392,170 @@
   font-size: 0.9rem;
   line-height: 1.5;
   margin: 0;
+}
+
+/* 팀 구성 & 담당 */
+.detail-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.detail-team-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.18);
+  border-radius: 10px;
+}
+
+.detail-team-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #818cf8;
+}
+
+.detail-team-value {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.detail-team-tasks {
+  margin: 0;
+  padding-left: 18px;
+  list-style: none;
+}
+
+.detail-team-tasks li {
+  position: relative;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.detail-team-tasks li::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  background: #6366f1;
+  border-radius: 50%;
+}
+
+.detail-team-tasks li:last-child {
+  margin-bottom: 0;
+}
+
+/* 주요 지표 */
+.detail-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.detail-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: rgba(16, 185, 129, 0.07);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 12px;
+}
+
+.detail-metric-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #34d399;
+}
+
+.detail-metric-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.detail-metric-note {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+/* 문제 발견 → 개선 */
+.detail-flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-flow-step {
+  position: relative;
+  padding: 0 0 18px 24px;
+  border-left: 2px solid rgba(99, 102, 241, 0.3);
+}
+
+.detail-flow-step:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.detail-flow-step::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  background: #6366f1;
+  border: 2px solid #1e293b;
+  border-radius: 50%;
+}
+
+.detail-flow-label {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #a5b4fc;
+}
+
+.detail-flow-step p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* 기술 선택 이유 */
+.detail-decisions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-decision {
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid #f59e0b;
+  border-radius: 10px;
+}
+
+.detail-decision-tech {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.detail-decision p {
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 /* Tech Categories (N.O.D.E style) */
@@ -704,6 +872,23 @@ a.detail-doc:hover {
 
   .detail-trouble {
     padding: 16px;
+  }
+
+  .detail-team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .detail-metric {
+    padding: 12px;
+  }
+
+  .detail-metric-value {
+    font-size: 1.1rem;
   }
 }
 

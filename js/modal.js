@@ -94,6 +94,97 @@ function initProjectDetailModal() {
       `;
     }
 
+    // 팀 구성 & 담당 (기간 · 인원 · 포지션 · 기여도 + 맡은 일)
+    if (data.team) {
+      const t = data.team;
+      sectionsHTML += `
+        <div class="detail-section">
+          <div class="detail-section-header">
+            <div class="detail-section-icon"><i class="fas fa-users"></i></div>
+            <h3 class="detail-section-title">팀 구성 & 담당</h3>
+          </div>
+          <div class="detail-section-content">
+            <div class="detail-team-grid">
+              <div class="detail-team-cell"><span class="detail-team-label">기간</span><span class="detail-team-value">${t.period}</span></div>
+              <div class="detail-team-cell"><span class="detail-team-label">팀 구성</span><span class="detail-team-value">${t.members}</span></div>
+              <div class="detail-team-cell"><span class="detail-team-label">포지션</span><span class="detail-team-value">${t.position}</span></div>
+              <div class="detail-team-cell"><span class="detail-team-label">기여도</span><span class="detail-team-value">${t.contribution}</span></div>
+            </div>
+            <ul class="detail-team-tasks">
+              ${t.tasks.map(task => `<li>${task}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // 주요 지표 (사용자 수 · 운영 기간 · 성능 수치)
+    if (data.metrics) {
+      sectionsHTML += `
+        <div class="detail-section">
+          <div class="detail-section-header">
+            <div class="detail-section-icon"><i class="fas fa-chart-simple"></i></div>
+            <h3 class="detail-section-title">주요 지표</h3>
+          </div>
+          <div class="detail-section-content">
+            <div class="detail-metrics">
+              ${data.metrics.map(m => `
+                <div class="detail-metric">
+                  <span class="detail-metric-value">${m.value}</span>
+                  <span class="detail-metric-label">${m.label}</span>
+                  ${m.note ? `<span class="detail-metric-note">${m.note}</span>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 문제 발견 → 개선 (사용자의 문제를 어떻게 찾고 무엇을 바꿨는지)
+    if (data.problemFlow) {
+      sectionsHTML += `
+        <div class="detail-section">
+          <div class="detail-section-header">
+            <div class="detail-section-icon"><i class="fas fa-magnifying-glass"></i></div>
+            <h3 class="detail-section-title">문제 발견 → 개선</h3>
+          </div>
+          <div class="detail-section-content">
+            <ol class="detail-flow">
+              ${data.problemFlow.map(step => `
+                <li class="detail-flow-step">
+                  <span class="detail-flow-label">${step.label}</span>
+                  <p>${step.text}</p>
+                </li>
+              `).join("")}
+            </ol>
+          </div>
+        </div>
+      `;
+    }
+
+    // 기술 선택 이유
+    if (data.techDecisions) {
+      sectionsHTML += `
+        <div class="detail-section">
+          <div class="detail-section-header">
+            <div class="detail-section-icon"><i class="fas fa-scale-balanced"></i></div>
+            <h3 class="detail-section-title">기술 선택 이유</h3>
+          </div>
+          <div class="detail-section-content">
+            <div class="detail-decisions">
+              ${data.techDecisions.map(d => `
+                <div class="detail-decision">
+                  <span class="detail-decision-tech">${d.tech}</span>
+                  <p>${d.reason}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // Role Section
     if (data.role) {
       sectionsHTML += `
@@ -168,6 +259,12 @@ function initProjectDetailModal() {
                   <div class="detail-trouble-label problem">문제</div>
                   <p class="detail-trouble-text">${trouble.problem}</p>
                 </div>
+                ${trouble.cause ? `
+                <div class="detail-trouble-item">
+                  <div class="detail-trouble-label cause">원인</div>
+                  <p class="detail-trouble-text">${trouble.cause}</p>
+                </div>
+                ` : ""}
                 <div class="detail-trouble-item">
                   <div class="detail-trouble-label solution">해결</div>
                   <p class="detail-trouble-text">${trouble.solution}</p>
