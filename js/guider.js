@@ -140,7 +140,7 @@ const guiderIntentsData = [
     words: ["연락", "문의", "컨택", "contact", "채용", "제안"],
     targets: () => [
       { selector: '.nav-link[href="#contact"]', place: "상단 메뉴의 [Contact]" },
-      { selector: ".contact-form-wrapper", place: "Contact 섹션의 메일 폼" },
+      { selector: ".contact-form-wrapper", place: "Contact 섹션의 메일 폼", pointer: "여기서 메일을 보낼 수 있어요" },
     ],
     reply: () => "Contact 섹션에서 연락처를 확인하거나, 폼으로 바로 메일을 보낼 수 있어요.",
   },
@@ -159,11 +159,18 @@ const guiderIntentsData = [
     reply: () => "개발 블로그는 이 카드를 누르면 열려요.",
   },
   {
+    key: "gpaMajor",
+    label: "전공 학점",
+    words: ["전공학점", "전공평균", "전공성적", "전공평점", "전공gpa"],
+    info: { nav: '.nav-link[href="#about"]', find: () => findGuiderGpaValue("전공 평균"), place: "상단 메뉴 [About] → 학점 변화의 '전공 평균'" },
+    reply: (els) => `전공 평균 학점은 <b>${getGuiderText(els)}</b>예요. 학기별 변화는 옆 그래프에서 볼 수 있어요.`,
+  },
+  {
     key: "gpa",
     label: "학점",
     words: ["학점", "gpa", "성적", "평점"],
-    targets: () => [{ selector: ".gpa-section", place: "About 섹션의 GPA 차트" }],
-    reply: () => "학기별 학점은 About 섹션의 이 차트에서 볼 수 있어요.",
+    info: { nav: '.nav-link[href="#about"]', find: () => findGuiderGpaValue("총 평균"), place: "상단 메뉴 [About] → 학점 변화의 '총 평균'" },
+    reply: (els) => `총 평균 학점은 <b>${getGuiderText(els)}</b>예요. 학기별 변화는 옆 그래프에서 볼 수 있어요.`,
   },
   {
     key: "education",
@@ -192,7 +199,7 @@ const guiderIntentsData = [
     words: ["프로젝트", "project", "포트폴리오", "작업물"],
     targets: () => [
       { selector: '.nav-link[href="#projects"]', place: "상단 메뉴의 [Projects]" },
-      { selector: ".projects-section .section-header", place: "Projects 섹션" },
+      { selector: ".projects-section .section-header", place: "Projects 섹션", pointer: "여기를 확인하세요" },
     ],
     reply: () => "전체 프로젝트는 Projects 섹션에 있어요. 카드를 누르면 상세 내용이 열려요.",
   },
@@ -202,7 +209,7 @@ const guiderIntentsData = [
     words: ["소개", "누구", "about", "자기소개", "프로필"],
     targets: () => [
       { selector: '.nav-link[href="#about"]', place: "상단 메뉴의 [About]" },
-      { selector: ".about-intro", place: "About 섹션의 자기소개" },
+      { selector: ".about-intro", place: "About 섹션의 자기소개", pointer: "여기를 확인하세요" },
     ],
     reply: () => "자기소개는 About 섹션에서 볼 수 있어요.",
   },
@@ -265,8 +272,10 @@ function initGuider() {
   guiderOverlay.innerHTML = `
     <div class="guider-highlight"></div>
     <div class="guider-pointer">
-      <span class="guider-pointer-label">여기를 클릭하세요</span>
-      <i class="fas fa-arrow-down guider-pointer-arrow"></i>
+      <div class="guider-pointer-bubble">
+        <img class="guider-pointer-logo" src="images/project/logo/guider.png" alt="">
+        <span class="guider-pointer-label">여기를 클릭하세요</span>
+      </div>
     </div>
   `;
   document.body.appendChild(guiderOverlay);
@@ -447,7 +456,7 @@ async function handleGuiderQuestion(text) {
     }
     addGuiderMessage(
       "bot",
-      `${intent.reply()}<span class="guider-msg-place"><i class="fas fa-location-arrow"></i>${intent.info.place}</span>`,
+      `${intent.reply(infoEls)}<span class="guider-msg-place"><i class="fas fa-location-arrow"></i>${intent.info.place}</span>`,
       true,
     );
     await showGuiderInfo(intent.info, infoEls);
@@ -576,9 +585,15 @@ async function showGuiderPointer(target) {
     toggleGuiderPanel(false);
   }
 
+  setGuiderPointerLabel(target.pointer || "여기를 클릭하세요");
   guiderActiveTarget = el;
   guiderOverlay.classList.add("active");
   trackGuiderPointer();
+}
+
+/** 화살표 위 말풍선 문구 (클릭 대상이 아니면 "여기를 확인하세요" 등) */
+function setGuiderPointerLabel(text) {
+  guiderOverlay.querySelector(".guider-pointer-label").textContent = text;
 }
 
 /** About 기본 정보에서 라벨(연락처·이메일 등)에 해당하는 값 요소 */
@@ -588,6 +603,19 @@ function findGuiderInfoValue(label) {
   );
   // 값 + 보조 정보(예: 병역 기간)까지 함께 형광펜
   return item ? [...item.querySelectorAll(".value, .value-sub")] : [];
+}
+
+/** 학점 카드(총 평균·전공 평균)의 숫자와 "/ 4.5" 요소 */
+function findGuiderGpaValue(label) {
+  const card = [...document.querySelectorAll(".gpa-card")].find(
+    (el) => el.querySelector(".gpa-label") && el.querySelector(".gpa-label").textContent.trim() === label,
+  );
+  return card ? [...card.querySelectorAll(".gpa-number, .gpa-max")] : [];
+}
+
+/** 여러 요소의 텍스트를 공백으로 이어 붙임 (예: "3.95 / 4.5") */
+function getGuiderText(els) {
+  return els.map((el) => el.textContent.trim()).join(" ");
 }
 
 /**
@@ -612,6 +640,7 @@ async function showGuiderInfo(info, els) {
   }
 
   // 1단계: 메뉴 클릭 안내
+  setGuiderPointerLabel("여기를 클릭하세요");
   guiderActiveTarget = nav;
   guiderOverlay.classList.add("active");
   trackGuiderPointer();
@@ -712,22 +741,33 @@ function trackGuiderPointer() {
   const highlight = guiderOverlay.querySelector(".guider-highlight");
   const pointer = guiderOverlay.querySelector(".guider-pointer");
 
+  // 안내를 띄울 때마다 말풍선 등장 애니메이션을 처음부터 다시 재생
+  const bubble = pointer.querySelector(".guider-pointer-bubble");
+  bubble.style.animation = "none";
+  void bubble.offsetWidth;
+  bubble.style.animation = "";
+
   const update = () => {
     if (!guiderActiveTarget) return;
     const rect = guiderActiveTarget.getBoundingClientRect();
-    const pad = 6;
+    const pad = 5;
 
     highlight.style.left = `${rect.left - pad}px`;
     highlight.style.top = `${rect.top - pad}px`;
     highlight.style.width = `${rect.width + pad * 2}px`;
     highlight.style.height = `${rect.height + pad * 2}px`;
 
-    // 위쪽 공간이 부족하면 화살표를 아래에 두고 위를 가리킨다
-    const below = rect.top < 110;
+    // 위쪽 공간이 부족하면 말풍선을 아래에 두고 꼬리가 위를 가리킨다
+    const below = rect.top < 90;
     pointer.classList.toggle("below", below);
-    const centerX = Math.min(Math.max(rect.left + rect.width / 2, 90), window.innerWidth - 90);
+
+    // 말풍선은 화면 안에 머물게 하고, 꼬리는 대상 가운데를 계속 가리키도록 보정
+    const targetX = rect.left + rect.width / 2;
+    const half = pointer.offsetWidth / 2 || 90;
+    const centerX = Math.min(Math.max(targetX, half + 12), window.innerWidth - half - 12);
     pointer.style.left = `${centerX}px`;
-    pointer.style.top = below ? `${rect.bottom + pad + 8}px` : `${rect.top - pad - 8}px`;
+    pointer.style.setProperty("--tail-shift", `${targetX - centerX}px`);
+    pointer.style.top = below ? `${rect.bottom + pad + 14}px` : `${rect.top - pad - 14}px`;
 
     guiderTrackFrame = requestAnimationFrame(update);
   };
