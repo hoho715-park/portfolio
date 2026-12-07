@@ -54,6 +54,20 @@ const guiderIntentsData = [
     reply: (name) => `${name}의 상장은 이 버튼을 누르면 모아서 볼 수 있어요.`,
   },
   {
+    key: "certificate",
+    label: "수료증",
+    words: ["수료증", "수료", "이수증", "certificate", "교육과정"],
+    askProject: {
+      noun: "수료증",
+      has: (p) => p.hasCertificate && getGuiderAssetCount(p, "certificate") > 0,
+      count: (p) => `수료증 ${getGuiderAssetCount(p, "certificate")}장`,
+    },
+    targets: (pid) => [
+      { selector: `.project-card[data-id="${pid}"] .btn-certificate`, place: "Projects 카드의 [수료증보기] 버튼", projectId: pid },
+    ],
+    reply: (name) => `${name}의 수료증은 이 버튼을 누르면 볼 수 있어요.`,
+  },
+  {
     key: "patent",
     label: "특허",
     words: ["특허", "patent", "출원"],
@@ -366,7 +380,7 @@ async function handleGuiderQuestion(text) {
   if (!intent) {
     addGuiderMessage(
       "bot",
-      "음, 어떤 걸 찾으시는지 잘 모르겠어요 🤔<br>이런 걸 물어볼 수 있어요: <b>논문 · 수상 · 특허 · 시연 영상 · 이력서 · 연락처 · GitHub · 블로그 · 학점 · 기술 스택</b>",
+      "음, 어떤 걸 찾으시는지 잘 모르겠어요 🤔<br>이런 걸 물어볼 수 있어요: <b>논문 · 수상 · 수료증 · 특허 · 시연 영상 · 이력서 · 연락처 · GitHub · 블로그 · 학점 · 기술 스택</b>",
       true,
     );
     guiderBusy = false;
@@ -426,6 +440,12 @@ function askGuiderProject(intent) {
     true,
   );
   guiderPendingIntent = intent;
+}
+
+/** projects.js 의 projectAssets 에서 자료 개수 조회 (수료증 등) */
+function getGuiderAssetCount(project, key) {
+  const assets = typeof projectAssets !== "undefined" ? projectAssets[project.id] : null;
+  return assets && assets[key] ? assets[key].length : 0;
 }
 
 /** 키워드 점수로 의도 매칭 (가장 많이 일치한 의도) */
