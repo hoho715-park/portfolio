@@ -586,7 +586,8 @@ function findGuiderInfoValue(label) {
   const item = [...document.querySelectorAll(".info-list .info-content")].find(
     (el) => el.querySelector(".label") && el.querySelector(".label").textContent.trim() === label,
   );
-  return item && item.querySelector(".value") ? [item.querySelector(".value")] : [];
+  // 값 + 보조 정보(예: 병역 기간)까지 함께 형광펜
+  return item ? [...item.querySelectorAll(".value, .value-sub")] : [];
 }
 
 /**
