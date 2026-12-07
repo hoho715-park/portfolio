@@ -182,7 +182,7 @@ function initGuider() {
           <button type="button" class="guider-mic" aria-label="음성 입력"><i class="fas fa-microphone"></i></button>
           <button type="submit" class="guider-send" aria-label="보내기"><i class="fas fa-arrow-down"></i></button>
         </div>
-        <p class="guider-note">Enter로 전송 · Shift+Enter로 줄바꿈 · 키워드 기반 데모</p>
+        <p class="guider-note">Enter로 전송 · Shift+Enter로 줄바꿈</p>
       </form>
     </div>
     <button type="button" class="guider-launcher" aria-label="Guider 데모 열기" aria-expanded="false">
