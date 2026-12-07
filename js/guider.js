@@ -261,8 +261,13 @@ function renderGuiderSuggestions(container) {
     .join("");
 
   container.addEventListener("click", (e) => {
+    // 바로 전송하지 않고 입력창에 채워 넣음 → 사용자가 전송 버튼/Enter 로 보냄
     const card = e.target.closest(".guider-example");
-    if (card) handleGuiderQuestion(card.dataset.question);
+    if (!card) return;
+    guiderInput.value = card.dataset.question;
+    resizeGuiderInput();
+    guiderInput.focus();
+    guiderInput.setSelectionRange(guiderInput.value.length, guiderInput.value.length);
   });
 }
 
