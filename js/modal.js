@@ -49,11 +49,17 @@ function initProjectDetailModal() {
       return `<span class="detail-tech-chip"><i class="${iconClass}"></i>${tech}</span>`;
     }).join("");
 
-    // Highlight
-    highlightEl.innerHTML = `<p>${data.highlight}</p>`;
+    // Highlight (스토리형 프로젝트는 개요 장면이 대신하므로 숨김)
+    highlightEl.innerHTML = data.highlight ? `<p>${data.highlight}</p>` : "";
+    highlightEl.hidden = !data.highlight;
 
     // Build sections
     let sectionsHTML = "";
+
+    // 그림 중심 스토리 (detail-story.js) — 맨 앞에 배치
+    if (data.story) {
+      sectionsHTML += renderDetailStory(data.story);
+    }
 
     // Tech Categories Section (for N.O.D.E style)
     if (data.techCategories) {
@@ -351,8 +357,12 @@ function initProjectDetailModal() {
     window.closeProjectDetailModal();
   }, true);
 
+  // 스토리 퀴즈: 처음 마우스가 올라온 시점부터 시간 측정
+  sectionsEl.onmouseover = (e) => handleDetailStoryHover(e);
+
   // 상장 썸네일 클릭 시 확대
   sectionsEl.onclick = (e) => {
+    if (handleDetailStoryClick(e)) return;
     const thumb = e.target.closest(".detail-award");
     if (thumb) window.openImageModal([thumb.dataset.src]);
   };

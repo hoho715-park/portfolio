@@ -186,27 +186,98 @@ const projectsData = [
     status: null,
     hasDetailModal: true,
     detailData: {
-      highlight: "온라인 서비스의 메뉴와 기능은 점점 복잡해지고 있지만, 사용자가 막히는 지점은 기능을 몰라서가 아니라 지금 화면에서 어디를 눌러야 하는지 모른다는 데 있다. Guider는 웹사이트를 수정하지 않고도 현재 페이지의 DOM 구조를 분석해, 사용자의 질문을 실제 클릭 위치와 연결하는 범용 AI 가이드다.",
-      techCategories: [
+      // 그림 중심 스토리 (js/detail-story.js 가 visual 별로 그림을 그림)
+      story: [
         {
-          category: "Frontend",
-          icon: "fab fa-react",
-          items: ["React", "Vite", "JavaScript", "Chrome Extension Manifest V3"]
+          visual: "overview",
+          kicker: "프로젝트 개요",
+          title: "설명하지 않고, 보여주는 웹 네비게이터",
+          text: "Guider는 사용자가 \"주민등록등본 떼고 싶어요\"처럼 말로 물으면, 지금 보고 있는 페이지의 DOM 구조를 읽어 <b>눌러야 할 곳을 화면 위에 직접 표시</b>해 주는 크롬 확장 프로그램입니다. 웹사이트를 하나도 고치지 않고 어느 사이트에서나 동작합니다.",
+          facts: [
+            { label: "기간", value: "35주" },
+            { label: "팀", value: "4명" },
+            { label: "역할", value: "팀장(PM) · AI" },
+            { label: "기여도", value: "40%" }
+          ]
         },
         {
-          category: "Backend",
-          icon: "fab fa-node-js",
-          items: ["Node.js", "Express", "Claude API"]
+          visual: "quiz",
+          kicker: "먼저, 질문 하나 드릴게요",
+          title: "여기서 주민등록등본,<br>한 번에 발급받으실 수 있으세요?",
+          text: "Guider는 이 질문에서 시작했습니다. 아래는 정부 민원 포털 화면입니다. 등본을 떼려면 어디를 눌러야 할까요? <b>직접 눌러 보세요.</b>",
+          note: "※ 실제 화면을 단순화해 다시 그린 그림입니다."
         },
         {
-          category: "Deployment",
-          icon: "fab fa-chrome",
-          items: ["Chrome Web Store (예정)", "GitHub"]
+          visual: "wander",
+          kicker: "그런데 많은 사람은",
+          title: "메뉴를 열고, 검색하고, 배너를 누르다<br>결국 창을 닫습니다",
+          text: "디지털 취약계층의 웹 이용 실태를 조사하면서 이 장면을 반복해서 봤습니다. 그리고 이건 어르신만의 문제가 아니었습니다. 처음 쓰는 대학·병원·금융 사이트 앞에서는 누구나 같은 길을 헤맵니다.",
+          stat: { value: "48.3%", label: "60~74세 중 복잡한 웹 디자인에 불편을 느끼는 비율" }
+        },
+        {
+          visual: "insight",
+          kicker: "그래서 알게 된 것",
+          title: "사람들이 막히는 건 '무엇'이 아니라<br>'어디'였습니다",
+          text: "사용자는 자신이 무엇을 해야 하는지 이미 알고 있습니다. 모르는 건 <b>지금 이 화면에서 그 버튼이 어디 있는지</b>입니다. 그렇다면 필요한 건 긴 설명이 아니라 손가락으로 가리켜 주는 일입니다."
+        },
+        {
+          visual: "compare",
+          kicker: "이미 있는 방법들은요?",
+          title: "있었지만, 하나씩 아쉬웠습니다",
+          options: [
+            {
+              name: "챗봇",
+              art: '<div class="story-art-chat"><span>민원서비스 → 증명·발급 → 주민등록 메뉴로 이동하세요.</span></div>',
+              limit: "글로만 설명해서, 결국 사용자가 메뉴를 다시 찾아야 함"
+            },
+            {
+              name: "가이드 솔루션 (WalkMe 등)",
+              art: '<div class="story-art-flow"><i></i><i></i><i></i><em>운영자 설정</em></div>',
+              limit: "운영자가 시나리오를 미리 만들어야 하고, 화면이 바뀌면 다시 만들어야 함"
+            },
+            {
+              name: "AI Agent",
+              art: '<div class="story-art-agent"><i class="fas fa-robot"></i><i class="fas fa-arrow-pointer"></i><em>개인정보 · 결제</em></div>',
+              limit: "대신 클릭해 주지만, 민감한 작업에서 오작동·정보 노출 위험"
+            }
+          ]
+        },
+        {
+          visual: "guided",
+          kicker: "Guider라면",
+          title: "같은 화면에서, 묻기만 하면<br>눌러야 할 곳이 보입니다",
+          text: "사이트를 고치지 않고 지금 페이지만 읽어서, 정답 버튼을 화면 위에 표시합니다. 클릭은 사용자가 직접 합니다. AI가 대신 행동하지 않기 때문에 개인정보·결제가 걸린 화면에서도 마지막 판단은 사용자에게 남습니다.",
+          principles: [
+            { icon: "fas fa-plug-circle-xmark", title: "Zero-Config", text: "SDK·사이트 수정 없이 어느 사이트에서나" },
+            { icon: "fas fa-hand-pointer", title: "가리키기만", text: "클릭은 사용자가 직접" },
+            { icon: "fas fa-circle-question", title: "애매하면 다시 묻기", text: "확신이 낮으면 틀리게 안내하지 않음" }
+          ]
+        },
+        {
+          visual: "pipeline",
+          kicker: "어떻게 찾을까요?",
+          title: "페이지 전체가 아니라<br>'누를 수 있는 것'만 AI에게 보여줍니다",
+          text: "처음엔 DOM 전체를 LLM에 넘겼더니 느리고 비싸고, 엉뚱한 요소를 골랐습니다. 화면에 보이는 클릭 요소만 추려 이름표를 붙인 짧은 목록으로 바꾸자 정확도와 속도가 함께 좋아졌습니다.",
+          steps: [
+            { value: "1,015개", label: "페이지의 전체 요소", bar: 100 },
+            { value: "56개", label: "보이는 클릭 후보만 추출 (94%↓)", bar: 6 },
+            { value: "94%", label: "Claude가 질문과 매칭한 정확도" },
+            { value: "1곳", label: "화면 위에 표시" }
+          ],
+          retry: "매칭 신뢰도가 낮으면 추측해서 가리키지 않고, 사용자에게 다시 물어봅니다."
+        },
+        {
+          visual: "result",
+          kicker: "그래서, 정말 찾았을까요?",
+          title: "50명 모두 찾았습니다",
+          text: "정부·대학 등 4개 사이트에서 사용자 50명과 직접 시연하고, Guider 사용 전·후를 비교했습니다.",
+          numbers: [
+            { value: "100%", label: "과업 성공률" },
+            { value: "0.4회", label: "평균 오클릭" },
+            { value: "4.6 / 5", label: "사용 만족도" },
+            { value: "100%", label: "재사용 의사" }
+          ]
         }
-      ],
-      overview: [
-        "Guider는 공공·대학·병원·금융 사이트처럼 기관 중심 메뉴 구조와 낯선 UI 때문에 사용자가 원하는 기능을 찾지 못하고 이탈하는 문제를 해결하기 위해 기획되었다. 기존 챗봇은 답변을 텍스트로 설명만 할 뿐 사용자가 다시 화면에서 메뉴를 찾아야 하고, WalkMe 같은 가이드 솔루션은 운영자가 시나리오를 미리 설정해야 하며, AI Agent는 결제·개인정보 등 민감한 작업을 대신 수행하다 오작동·정보 노출 위험이 있다.",
-        "Guider는 AI가 대신 행동하지 않고, 사용자가 직접 보고 판단해 클릭할 수 있도록 화면 위에 화살표로 안내함으로써 이 세 가지 방식의 한계를 보완한다."
       ],
       team: {
         period: "2026.05 – 2026.12 (35주)",
@@ -219,32 +290,6 @@ const projectsData = [
           "팀 일정·방향 총괄, 발표 자료(PPT) 제작 및 대회·학회 발표"
         ]
       },
-      metrics: [
-        { value: "50명", label: "사용성 테스트 참여", note: "정부·대학 등 4개 사이트 시연" },
-        { value: "100%", label: "과업 성공률", note: "평균 오클릭 0.4회" },
-        { value: "79%↓", label: "과업 수행 시간", note: "Guider 사용 전 대비" },
-        { value: "4.6 / 5", label: "사용 만족도", note: "재사용 의사 100%" },
-        { value: "94%", label: "LLM 매칭 정확도", note: "웹 탐색 시나리오 100개 기준" },
-        { value: "35주", label: "개발 기간", note: "2026.05 – 2026.12" }
-      ],
-      problemFlow: [
-        {
-          label: "발견",
-          text: "디지털 취약계층의 웹 이용 실태를 조사하면서, 60~74세의 48.3%가 복잡한 웹 디자인에 불편을 느낀다는 점을 확인했습니다. 취약계층뿐 아니라 공공·대학·금융 사이트를 처음 쓰는 사용자도 기능을 몰라서가 아니라 \"지금 화면에서 어디를 눌러야 하는지\" 몰라 이탈한다는 점에 주목했습니다."
-        },
-        {
-          label: "기존 방식의 한계",
-          text: "챗봇은 글로만 설명해서 사용자가 다시 메뉴를 찾아야 하고, WalkMe 같은 가이드 솔루션은 운영자가 시나리오를 미리 만들어야 합니다. AI Agent는 대신 클릭해 주지만 개인정보·결제가 걸린 작업에서 오작동과 정보 노출 위험이 있습니다."
-        },
-        {
-          label: "바꾼 것",
-          text: "사이트를 수정하지 않고 현재 페이지의 DOM만 분석해 클릭할 위치를 화면 위 화살표로 가리키되, 클릭은 사용자가 직접 하도록 했습니다. AI가 대신 행동하지 않으니 민감한 작업에서도 사용자가 마지막 판단을 내립니다."
-        },
-        {
-          label: "검증",
-          text: "사용자 50명 테스트에서 과업 성공률 100%, 수행 시간 79% 단축을 확인했고, 신뢰도가 낮은 매칭은 사용자에게 다시 묻도록 바꿔 잘못된 안내를 줄였습니다."
-        }
-      ],
       techDecisions: [
         {
           tech: "Claude Sonnet",
@@ -263,33 +308,6 @@ const projectsData = [
           reason: "확장 프로그램 코드는 누구나 열어 볼 수 있어 API 키를 넣을 수 없습니다. Express 서버가 Claude API 호출을 중계하도록 해 키를 서버에만 두었고, extension · sidepanel · server를 npm workspaces 모노레포로 묶어 함께 관리했습니다."
         }
       ],
-      details: [
-        {
-          title: "개발 범위",
-          icon: "fas fa-project-diagram",
-          content: "문제 정의 및 사용자 리서치(디지털 취약계층 웹 이용 실태 분석)부터 DOM 구조 기반 클릭 요소 추출·요약 로직 설계, LLM 연동을 통한 의도 분석 및 요소 매칭, 화면 화살표 인디케이터 렌더링까지 크롬 확장 프로그램의 전체 개발 라이프사이클을 다루었습니다. 정부·대학·클래스넷 등 4개 사이트에서 실제 시연을 진행하고, 50명을 대상으로 한 탐색 효율성 실험과 사용성 설문을 반영해 고도화했습니다."
-        },
-        {
-          title: "DOM 구조 분석 엔진",
-          icon: "fas fa-sitemap",
-          content: "웹페이지의 DOM 구조를 실시간으로 파싱해 버튼·링크·입력창 등 클릭 가능한 요소를 추출하고, 불필요한 정보를 제거해 핵심 구조만 요약하는 경량화 로직을 구현했습니다. 별도의 SDK 삽입이나 사이트 개편 없이 현재 페이지만으로 클릭 후보를 추출하는 Zero-Config 방식으로 설계했습니다."
-        },
-        {
-          title: "AI 의도 매칭 (Claude API 연동)",
-          icon: "fas fa-brain",
-          content: "사용자의 자연어 질문과 추출된 DOM 요약 정보를 Claude API에 전달해, 질문 의도에 가장 적합한 클릭 요소를 판별하는 프롬프트를 설계하고 응답을 파싱하는 로직을 구현했습니다."
-        },
-        {
-          title: "Frontend / 화살표 인디케이터 렌더링",
-          icon: "fab fa-react",
-          content: "React + Vite 기반 사이드패널 UI와 매칭된 요소의 화면 좌표를 계산해 실제 화면 위에 시각적 화살표를 오버레이하는 Manifest V3 크롬 확장 프로그램을 구현했습니다. 사용자가 AI Agent처럼 대신 작업을 수행받는 것이 아니라, 클릭 위치만 안내받아 직접 판단하고 실행하도록 설계해 오작동·정보 노출 리스크를 최소화했습니다."
-        },
-        {
-          title: "Backend",
-          icon: "fab fa-node-js",
-          content: "Node.js/Express 서버(server/index.js)를 통해 Claude API 요청을 중계하고, 확장 프로그램과 AI 응답 간의 통신을 처리했습니다."
-        }
-      ],
       troubleShooting: [
         {
           title: "DOM 전체를 LLM에 넘길 때의 비용·지연·정확도 문제",
@@ -303,7 +321,7 @@ const projectsData = [
         "videos/guider_demo_1.mp4",
         "videos/guider_demo_2.mp4"
       ],
-      outcome: "50명을 대상으로 한 실사용 테스트에서 과제 성공률 100%, 평균 완료시간 79% 감소, 평균 오클릭 0.4회를 기록했습니다. 사용 후 설문에서 만족도 4.6/5.0, 재사용 의사 100%를 달성했으며, 이 결과를 토대로 B2C/B2B/B2G/Data B2B 4가지 확장 비즈니스 모델을 제안했습니다."
+      outcome: "사용성 테스트 결과를 토대로 B2C · B2B · B2G · Data B2B 4가지 확장 비즈니스 모델을 제안했고, 아래와 같이 수상·논문·특허로 이어졌습니다."
     },
     detail:
       "Guider는 사용자가 입력한 자연어 질문을 페이지 DOM과 매칭해, 다음에 클릭할 요소를 화살표로 안내해주는 Zero-Config AI 웹 내비게이터입니다.",
