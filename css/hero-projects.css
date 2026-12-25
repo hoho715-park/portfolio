@@ -4,7 +4,8 @@
 
 .hero-projects {
   position: absolute;
-  left: clamp(24px, 5vw, 120px);
+  /* 중앙 콘텐츠 쪽으로 붙이되(중앙에서 560px), 좁은 화면에선 기존 여백 유지 */
+  left: max(clamp(24px, 5vw, 120px), calc(50% - 560px));
   top: calc(50% + 10px);
   transform: translateY(-50%);
   width: 300px;
