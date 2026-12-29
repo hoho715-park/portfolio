@@ -165,7 +165,8 @@
                 lines.push('총 이수 학점: 9학점');
               }
 
-              return lines;
+              // 항목 구분용 '- ' 기호를 각 줄 앞에 붙임
+              return lines.map(line => '- ' + line);
             }
           }
         }
