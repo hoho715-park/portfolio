@@ -613,7 +613,7 @@ function findGuiderGpaValue(label) {
   return card ? [...card.querySelectorAll(".gpa-number, .gpa-max")] : [];
 }
 
-/** 여러 요소의 텍스트를 공백으로 이어 붙임 (예: "3.95 / 4.5") */
+/** 여러 요소의 텍스트를 공백으로 이어 붙임 (예: "4.10 / 4.5") */
 function getGuiderText(els) {
   return els.map((el) => el.textContent.trim()).join(" ");
 }
