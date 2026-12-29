@@ -148,14 +148,17 @@
               // 3학년 1학기 (index 4)
               if (idx === 4) {
                 lines.push('창조장학금 (전액 60%)');
+                lines.push('총 이수 학점: 21학점');
               }
               // 3학년 2학기 (index 5)
               else if (idx === 5) {
                 lines.push('자주장학금 (전액 80%)');
+                lines.push('총 이수 학점: 18학점');
               }
               // 4학년 1학기 (index 6)
               else if (idx === 6) {
                 lines.push('창조장학금 (전액 60%)');
+                lines.push('총 이수 학점: 21학점');
               }
               // 4학년 2학기 (index 7)
               else if (idx === 7) {
